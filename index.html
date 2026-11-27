@@ -297,6 +297,33 @@ body.gross-schrift main{zoom:1.18}
 .neu-info{display:inline-block;margin-left:8px;background:linear-gradient(135deg,#f43f5e,#f97316);color:#fff;font-size:.68rem;font-weight:900;border-radius:99px;padding:1px 8px;vertical-align:middle}
 .typzeile{display:flex;align-items:center;gap:10px;margin:4px 0 6px}
 .typzeile .typwahl{flex:1;font-size:.95rem;padding:8px 10px}
+/* Schülercode, Abgabe, Lehrkraft-Seite */
+.code-karte{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;flex-wrap:wrap}
+.abgabe-text{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;word-break:break-all;resize:vertical}
+.reiter{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.reiter-k{border:2px solid var(--rand);background:var(--karte2);border-radius:99px;padding:6px 12px;font-weight:800;font-size:.88rem;cursor:pointer}
+.reiter-k.an{border-color:transparent;background:linear-gradient(135deg,var(--haupt),var(--haupt2));color:#fff}
+.lk-scroll{overflow-x:auto;max-width:100%}
+.lk-tabelle{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0}
+.lk-tabelle th,.lk-tabelle td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--rand);vertical-align:top}
+.lk-tabelle th{font-size:.8rem;color:var(--leise)}
+.lk-tabelle.innen{font-size:.85rem;margin:0}
+.lk-tabelle tr.klickbar{cursor:pointer}
+.lk-tabelle tr.klickbar:hover{background:var(--flaeche)}
+.lk-filter{display:flex;gap:8px;flex-wrap:wrap}
+.lk-filter .eingabe{width:auto;flex:1 1 160px;font-size:.95rem;padding:8px 10px}
+details.klasse{border:2px solid var(--rand);border-radius:14px;padding:8px 12px;margin:8px 0}
+details.klasse summary{cursor:pointer}
+#druck{display:none}
+@media print{
+  body.drucken main,body.drucken .toast,body.drucken .konfetti{display:none!important}
+  body.drucken{background:#fff!important;color:#000}
+  body.drucken #druck{display:block}
+  .druck-gitter{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+  .druck-zettel{border:1px dashed #888;padding:10px;text-align:center;break-inside:avoid;font:14px/1.4 system-ui,sans-serif}
+  .druck-code{font:800 22px/1.6 ui-monospace,Consolas,monospace;letter-spacing:.08em}
+  .druck-klein{font-size:10px;color:#444}
+}
 .regel-klapp summary{cursor:pointer;list-style:none}
 .regel-klapp summary b{display:inline;margin:0}
 .regel-klapp summary::-webkit-details-marker{display:none}
@@ -2535,8 +2562,8 @@ const STUFEN = [
 ];
 const STUFE = {}; STUFEN.forEach(s => { STUFE[s.k] = s; });
 const RUNDE = 10;
-const VERSION = '2.4';
-const VERSION_DATUM = '19.11.2026';
+const VERSION = '2.5';
+const VERSION_DATUM = '27.11.2026';
 const ONLINE_ADRESSE = 'https://deutsch-ueben.github.io/wortarena/';
 const KEY = 'sprachspiel-fortschritt-v1';
 const KEY_DUELL = 'sprachspiel-duell-v1';
@@ -2625,7 +2652,7 @@ function datumJetzt() {
 
 /* ---------- Speicher (nur in diesem Browser) ---------- */
 function leer() { return {punkte: 0, runden: 0, serie: 0, besteSerie: 0, bereiche: {}, abzeichen: {}, stufe: 'L', avatar: '🦊', ton: false, thema: null,
-  heft: {}, zuletzt: [], zu: null, grossSchrift: false}; }
+  heft: {}, zuletzt: [], zu: null, grossSchrift: false, code: null, protokoll: [], zaehler: 0, abgegeben: 0}; }
 function lade(key, standard) {
   try { const t = localStorage.getItem(key); if (t) return Object.assign(standard, JSON.parse(t)); } catch (e) { /* kein Speicher */ }
   return standard;
@@ -3161,6 +3188,7 @@ function start() {
       el('button', {class: 'aktion a-code', type: 'button', onclick: codeSeite}, el('span', {class: 'ai'}, '🔑'), 'Challenge', el('small', null, 'Code eingeben')),
       el('button', {class: 'aktion a-mix', type: 'button', onclick: mischungSeite}, el('span', {class: 'ai'}, '🧪'), 'Mix', el('small', null, 'eigene Mischung')),
       el('button', {class: 'aktion a-heft', type: 'button', onclick: heftSeite}, el('span', {class: 'ai'}, '📒'), 'Fehlerheft', el('small', null, heftAnz ? heftAnz + ' zum Üben' : 'noch leer'))),
+    codeKarte(),
     zuletztBox,
     suche,
     sprung,
@@ -3169,7 +3197,7 @@ function start() {
     el('div', {class: 'fuss'},
       el('div', {class: 'knopfreihe'},
         el('button', {class: 'knopf mini', type: 'button', onclick: abzeichenSeite}, '🏅 Abzeichen ansehen'),
-        el('button', {class: 'knopf mini', type: 'button', onclick: lehrkraftSeite}, '👩‍🏫 Für Lehrkräfte'),
+        el('button', {class: 'knopf mini', type: 'button', onclick: () => lehrkraftSeite()}, '👩‍🏫 Für Lehrkräfte'),
         el('button', {class: 'knopf mini', type: 'button', onclick: zuruecksetzen}, 'Fortschritt löschen')),
       el('p', null, '🔒 Dein Fortschritt wird nur in diesem Browser auf diesem Gerät gespeichert. Es wird nichts verschickt, es gibt keine Anmeldung.'),
       el('p', {class: 'klein'}, 'Wortarena · Version ' + VERSION + ' vom ' + VERSION_DATUM + ' · ' + D.bereiche.length + ' Bereiche, ' + D.bereiche.reduce((s, b) => s + b.aufgaben.length, 0) + ' Aufgaben'))
@@ -3498,8 +3526,9 @@ function ergebnisSeite() {
     const eintrag = {ids: R.ids, k: R.k, typ: R.typ};
     F.zuletzt = [eintrag].concat((F.zuletzt || []).filter(z => !(gleich(z.ids, R.ids) && z.k === R.k && (z.typ || null) === (R.typ || null)))).slice(0, 3);
   }
-  speichere();
   R.ende = new Date(); R.sterne = sterne;
+  rundeMerken(R);
+  speichere();
 
   const titel = q === 1 ? 'Fehlerfrei! 🎉' : q >= 0.8 ? 'Sehr stark! 💪' : q >= 0.5 ? 'Gut gemacht! 👍' : 'Weiter üben – du schaffst das! 🌱';
   const teile = [
@@ -3553,6 +3582,8 @@ function ergebnisSeite() {
         f.deine && typVon(f.e.a) !== 'komma' ? el('div', {class: 'leise klein'}, 'Deine Antwort: ' + f.deine) : null,
         f.e.a.e ? el('div', {class: 'klein'}, '💡 ' + f.e.a.e) : null))));
   }
+  if (F.code) spaeter.unshift(el('div', {class: 'knopfreihe'}, el('button', {class: 'knopf mini', type: 'button', onclick: () => abgabeSeite()},
+    '📤 Ergebnisse für deine Lehrkraft abgeben (' + offeneRunden().length + ' offen)')));
   teile.push(...spaeter);
   const lv = levelInfo(F.punkte);
   const xpBalken = el('div', {style: 'width:' + Math.round(levelInfo(F.punkte - R.punkte).nr === lv.nr ? levelInfo(F.punkte - R.punkte).anteil * 100 : 0) + '%'});
@@ -3663,7 +3694,326 @@ function pruefLesen(text) {
     return {richtig, n, punkte, zeit: new Date(PRUEF_START + min * 60000), zh, nh};
   } catch (e) { return null; }
 }
-function lehrkraftSeite() {
+/* ---------- Schülercodes und Abgabe an die Lehrkraft ----------
+   Ohne Server: Die Schüler kennen nur ihren Code. Die Namen stehen nur im Browser der Lehrkraft (LK_KEY).
+   Abgabe-Text (gemeinsames Format mit Federleicht, siehe ABGABE_FORMAT.md):
+   AB1.<z|j>.<base64>.<4 Prüfzeichen>   z = deflate-raw-komprimiertes JSON, j = JSON
+   JSON: {v:1, a:'W'|'F', c:Code, s:Minuten seit 1.1.2026, z:[[t, bereich, stufe, typ, richtig, gesamt, punkte, art, [[bereich, richtig, gesamt, name?]...], bereichName?] ...]} */
+const ABGABE_SALZ = 'uebungsabgabe-2026';
+const LK_KEY = 'wortarena-lehrkraft-v1';
+function fuelle(ziel, ...k) { ziel.replaceChildren(...k.flat(Infinity).filter(x => x != null && x !== false)); }
+function anhaengen(ziel, ...k) { ziel.append(...k.flat(Infinity).filter(x => x != null && x !== false)); }
+function codeNorm(s) { return String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V'); }
+function codePruefzeichen(k) { let s = 0; for (let i = 0; i < 5; i++) s += (i + 1) * B32.indexOf(k[i]); return B32[s % 32]; }
+function codeGueltig(s) { const c = codeNorm(s); return c.length === 6 && [...c].every(ch => B32.includes(ch)) && codePruefzeichen(c) === c[5] ? c : null; }
+function codeAnzeige(c) { return c ? c.slice(0, 3) + '-' + c.slice(3) : ''; }
+function neuerCode(vergeben) {
+  let c;
+  do { const z = new Uint32Array(5); crypto.getRandomValues(z); let k = ''; z.forEach(x => { k += B32[x % 32]; }); c = k + codePruefzeichen(k); } while (vergeben.has(c));
+  return c;
+}
+function minutenJetzt() { return Math.floor((Date.now() - PRUEF_START) / 60000); }
+function rundeMerken(r) {
+  F.protokoll = F.protokoll || [];
+  F.zaehler = (F.zaehler || 0) + 1;
+  const jeB = {};
+  r.prot.forEach(p => { if (!p) return; const c = BER[p.e.b].code; jeB[c] = jeB[c] || [0, 0]; jeB[c][1]++; if (p.erg.korrekt) jeB[c][0]++; });
+  F.protokoll.push({i: F.zaehler, t: Math.floor((r.ende.getTime() - PRUEF_START) / 60000), b: zielCode(r.ids), k: r.k, ty: r.typ ? TYPCODE[r.typ] : '',
+    r: r.richtig, n: r.liste.length, p: r.punkte, art: r.heft ? 'h' : r.art === 'wiederholung' ? 'w' : r.gegner != null ? 'c' : 'n',
+    d: Object.entries(jeB).map(([c, x]) => [c, x[0], x[1]])});
+  if (F.protokoll.length > 300) F.protokoll = F.protokoll.slice(-300);
+}
+function offeneRunden() { return (F.protokoll || []).filter(x => x.i > (F.abgegeben || 0)); }
+function abgabePruef(s) { let h = hashText(ABGABE_SALZ + s), o = ''; for (let i = 0; i < 4; i++) { o += B32[h & 31]; h >>>= 5; } return o; }
+async function abgabeText(runden) {
+  const json = JSON.stringify({v: 1, a: 'W', c: F.code, s: minutenJetzt(), z: runden.map(x => [x.t, x.b, x.k, x.ty, x.r, x.n, x.p, x.art, x.d])});
+  let art = 'j', bytes = new TextEncoder().encode(json);
+  if (typeof CompressionStream === 'function') {
+    try { const st = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw')); bytes = new Uint8Array(await new Response(st).arrayBuffer()); art = 'z'; }
+    catch (e) { art = 'j'; bytes = new TextEncoder().encode(json); }
+  }
+  let bin = ''; bytes.forEach(b => { bin += String.fromCharCode(b); });
+  const b64 = btoa(bin).replace(/=+$/, '');
+  return 'AB1.' + art + '.' + b64 + '.' + abgabePruef(art + b64);
+}
+async function abgabenLesen(text) {
+  const aus = [], fehler = [];
+  const re = /AB1\.([zj])\.([A-Za-z0-9+\/\s]+?)\.([0-9A-Z]{4})(?![0-9A-Za-z])/g;
+  let m;
+  while ((m = re.exec(text))) {
+    const art = m[1], b64 = m[2].replace(/\s+/g, '');
+    if (abgabePruef(art + b64) !== m[3]) { fehler.push('Prüfzeichen stimmen nicht (Text verändert oder unvollständig kopiert)'); continue; }
+    try {
+      const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
+      let bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+      if (art === 'z') { const st = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')); bytes = new Uint8Array(await new Response(st).arrayBuffer()); }
+      const d = JSON.parse(new TextDecoder().decode(bytes));
+      if (d.v !== 1 || !codeGueltig(d.c) || !Array.isArray(d.z)) { fehler.push('Unbekanntes Format'); continue; }
+      aus.push(d);
+    } catch (e) { fehler.push('Nicht lesbar'); }
+  }
+  return {abgaben: aus, fehler};
+}
+
+/* Schülerseite */
+function codeKarte() {
+  if (!F.code) return el('div', {class: 'karte code-karte'},
+    el('span', null, '🎒 Hast du von deiner Lehrkraft einen Code?'),
+    el('button', {class: 'knopf mini', type: 'button', onclick: codeEingebenSeite}, 'Code eingeben'));
+  const offen = offeneRunden().length;
+  return el('div', {class: 'karte code-karte'},
+    el('span', null, '🎒 Dein Code: ', el('b', {class: 'pruefnr'}, codeAnzeige(F.code)), el('br'),
+      el('span', {class: 'leise klein'}, offen ? offen + (offen === 1 ? ' Runde' : ' Runden') + ' noch nicht abgegeben' : 'alles abgegeben ✓')),
+    el('button', {class: 'knopf mini' + (offen ? ' haupt' : ''), type: 'button', onclick: () => abgabeSeite()}, '📤 Abgeben'));
+}
+function codeEingebenSeite() {
+  const feld = el('input', {class: 'eingabe code-eingabe', type: 'text', placeholder: 'z. B. M4R-T7X', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters', 'aria-label': 'Dein Code', value: F.code ? codeAnzeige(F.code) : ''});
+  const meldung = el('p', {class: 'klein'});
+  const speichern = () => {
+    const c = codeGueltig(feld.value);
+    if (!c) { meldung.textContent = '⚠️ Diesen Code gibt es nicht. Bitte genau abschreiben (6 Zeichen, z. B. M4R-T7X).'; feld.focus(); return; }
+    F.code = c; speichere(); toast('🎒 Code gespeichert: ' + codeAnzeige(c)); start();
+  };
+  feld.addEventListener('keydown', ev => { if (ev.key === 'Enter') speichern(); });
+  zeige(
+    el('button', {class: 'knopf mini', type: 'button', onclick: start}, '← Zurück'),
+    el('div', {class: 'karte'},
+      el('h2', null, '🎒 Code von deiner Lehrkraft'),
+      el('p', {class: 'leise'}, 'Mit diesem Code kann deine Lehrkraft deine Ergebnisse dir zuordnen. Deinen Namen gibst du hier nicht ein.'),
+      feld, meldung,
+      el('div', {class: 'knopfreihe'},
+        el('button', {class: 'knopf haupt', type: 'button', onclick: speichern}, 'Speichern'),
+        F.code ? el('button', {class: 'knopf', type: 'button', onclick: () => { if (confirm('Code von diesem Gerät entfernen?')) { F.code = null; speichere(); start(); } }}, 'Code entfernen') : null),
+      el('p', {class: 'leise klein'}, '🔒 Deine Ergebnisse bleiben auf deinem Gerät, bis du sie selbst mit „Abgeben“ weitergibst.')));
+  feld.focus();
+}
+async function abgabeSeite(alle) {
+  if (!F.code) { codeEingebenSeite(); return; }
+  const runden = alle ? (F.protokoll || []) : offeneRunden();
+  const box = el('div');
+  zeige(
+    el('button', {class: 'knopf mini', type: 'button', onclick: start}, '← Zurück'),
+    el('div', {class: 'karte'},
+      el('h2', null, '📤 Ergebnisse abgeben'),
+      el('p', {class: 'leise'}, 'Code ', el('b', {class: 'pruefnr'}, codeAnzeige(F.code)), ' · ' + runden.length + (runden.length === 1 ? ' Runde' : ' Runden')),
+      box));
+  if (!runden.length) {
+    anhaengen(box, el('div', {class: 'rueck gut'}, el('p', {class: 'rueck-titel'}, 'Alles abgegeben ✓'), el('p', null, 'Spiel weitere Runden, dann kannst du sie hier abgeben.')),
+      (F.protokoll || []).length ? el('button', {class: 'knopf mini', type: 'button', onclick: () => abgabeSeite(true)}, 'Alle Runden nochmal abgeben') : null);
+    return;
+  }
+  const text = await abgabeText(runden);
+  const feld = el('textarea', {class: 'eingabe abgabe-text', readonly: true, rows: '5', 'aria-label': 'Abgabe-Text'}, text);
+  const meldung = el('p', {class: 'klein', role: 'status'});
+  const fertig = () => { F.abgegeben = Math.max(F.abgegeben || 0, ...runden.map(x => x.i)); speichere(); };
+  const kopieren = el('button', {class: 'knopf haupt', type: 'button'}, '📋 Kopieren');
+  kopieren.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(text); fertig(); meldung.textContent = '✅ Kopiert! Füge den Text jetzt in Teams ein (bei der Aufgabe oder im Chat mit deiner Lehrkraft).'; }
+    catch (e) { feld.select(); meldung.textContent = 'Bitte den markierten Text selbst kopieren (lange drücken → Kopieren).'; fertig(); }
+  });
+  const teilen = navigator.share ? el('button', {class: 'knopf', type: 'button', onclick: async () => { try { await navigator.share({text}); fertig(); meldung.textContent = '✅ Geteilt.'; } catch (e) { /* abgebrochen */ } }}, '📲 Teilen') : null;
+  anhaengen(box, 
+    el('ol', {class: 'klein'}, el('li', null, 'Tippe auf „Kopieren“.'), el('li', null, 'Öffne Teams und füge den Text bei der Aufgabe oder im Chat mit deiner Lehrkraft ein.')),
+    feld, el('div', {class: 'knopfreihe'}, kopieren, teilen), meldung,
+    el('p', {class: 'leise klein'}, 'Im Text stehen nur dein Code und deine Runden (Bereich, Stufe, Punkte, Datum) – kein Name.'));
+}
+
+/* Lehrkraft: Klassen, Codes, Abgaben, Übersicht (alles nur in diesem Browser) */
+function lkLaden() { try { const d = JSON.parse(localStorage.getItem(LK_KEY) || 'null'); if (d && d.klassen) return Object.assign({klassen: [], runden: {}}, d); } catch (e) { /* leer */ } return {klassen: [], runden: {}}; }
+function lkSpeichern(d) { try { localStorage.setItem(LK_KEY, JSON.stringify(d)); return true; } catch (e) { alert('Speichern im Browser ist nicht möglich (privates Fenster?).'); return false; } }
+function lkName(d, code) { for (const k of d.klassen) { const s = k.schueler.find(x => x.code === code); if (s) return {name: s.name, klasse: k.name}; } return null; }
+function bereichLabel(a, code, name) {
+  if (name) return name;
+  if (a === 'W') { const ids = zielAusCode(code); if (ids) return zielText(ids); }
+  return code;
+}
+function csvSpeichern(zeilen, datei) {
+  const q = v => { const s = String(v == null ? '' : v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  herunterladen(new Blob(['﻿' + zeilen.map(z => z.map(q).join(';')).join('\r\n')], {type: 'text/csv;charset=utf-8'}), datei);
+}
+function lehrkraftSeite(tab) {
+  tab = tab || 'klassen';
+  const reiter = [['klassen', '🏫 Klassen & Codes'], ['abgaben', '📥 Abgaben einlesen'], ['uebersicht', '📊 Übersicht'], ['pruefen', '🔍 Ergebnisblatt prüfen'], ['info', 'ℹ️ Infos']];
+  const inhalt = el('div');
+  zeige(
+    el('button', {class: 'knopf mini', type: 'button', onclick: start}, '← Zurück'),
+    el('div', {class: 'karte'},
+      el('h2', null, '👩‍🏫 Für Lehrkräfte'),
+      el('nav', {class: 'reiter'}, reiter.map(([id, t]) => el('button', {class: 'reiter-k' + (id === tab ? ' an' : ''), type: 'button', onclick: () => lehrkraftSeite(id)}, t))),
+      inhalt));
+  ({klassen: lkKlassen, abgaben: lkAbgaben, uebersicht: lkUebersicht, pruefen: pruefBox, info: lkInfo})[tab](inhalt);
+}
+function lkHinweis() { return el('p', {class: 'leise klein'}, '🔒 Klassenlisten und Ergebnisse werden nur in diesem Browser auf diesem Gerät gespeichert, nicht im Internet. Sichere sie ab und zu als Datei (unten).'); }
+function lkKlassen(box, offen) {
+  const d = lkLaden();
+  const name = el('input', {class: 'eingabe', type: 'text', placeholder: 'Klasse, z. B. 2B Deutsch', 'aria-label': 'Name der Klasse'});
+  const namen = el('textarea', {class: 'eingabe', rows: '6', placeholder: 'Namen der Schülerinnen und Schüler – einen pro Zeile (z. B. aus Excel einfügen)', 'aria-label': 'Namen'});
+  const anlegen = el('button', {class: 'knopf haupt', type: 'button'}, 'Codes erzeugen');
+  const alleCodes = () => new Set(d.klassen.flatMap(k => k.schueler.map(s => s.code)));
+  const zeilenLesen = t => t.split(/\r?\n/).map(s => s.split('\t')[0].trim()).filter(Boolean);
+  anlegen.addEventListener('click', () => {
+    const nm = name.value.trim(), liste = zeilenLesen(namen.value);
+    if (!nm || !liste.length) { alert('Bitte einen Klassennamen und mindestens einen Namen eingeben.'); return; }
+    const vergeben = alleCodes();
+    const k = {id: 'k' + Date.now(), name: nm, schueler: liste.map(n => { const c = neuerCode(vergeben); vergeben.add(c); return {name: n, code: c}; })};
+    d.klassen.push(k); lkSpeichern(d); lkKlassen(box, k.id);
+  });
+  const sichern = () => herunterladen(new Blob([JSON.stringify(d, null, 1)], {type: 'application/json'}), 'Wortarena_Klassen_und_Ergebnisse_' + new Date().toISOString().slice(0, 10) + '.json');
+  const laden = el('input', {type: 'file', accept: '.json,application/json', hidden: true});
+  laden.addEventListener('change', async () => {
+    try {
+      const neu = JSON.parse(await laden.files[0].text());
+      if (!neu || !Array.isArray(neu.klassen)) throw new Error('Format');
+      if (!confirm('Sicherung laden? Klassen und Ergebnisse aus der Datei werden mit den vorhandenen zusammengeführt.')) return;
+      const ids = new Set(d.klassen.map(k => k.id));
+      neu.klassen.forEach(k => { if (!ids.has(k.id)) d.klassen.push(k); });
+      Object.entries(neu.runden || {}).forEach(([c, l]) => { const alt = d.runden[c] || []; const keys = new Set(alt.map(r => r.key)); l.forEach(r => { if (!keys.has(r.key)) alt.push(r); }); d.runden[c] = alt; });
+      lkSpeichern(d); lkKlassen(box);
+    } catch (e) { alert('Diese Datei ist keine Wortarena-Sicherung.'); }
+  });
+  const klassenListe = d.klassen.map(k => {
+    const det = el('details', {class: 'klasse', open: k.id === offen},
+      el('summary', null, el('b', null, k.name), el('span', {class: 'leise klein'}, ' · ' + k.schueler.length + ' Schüler/innen')));
+    const tabelle = el('table', {class: 'lk-tabelle'}, el('thead', null, el('tr', null, el('th', null, 'Name'), el('th', null, 'Code'), el('th', null, ''))),
+      el('tbody', null, k.schueler.map((s, i) => el('tr', null, el('td', null, s.name), el('td', {class: 'pruefnr'}, codeAnzeige(s.code)),
+        el('td', null, el('button', {class: 'knopf mini', type: 'button', title: 'Entfernen', 'aria-label': 'Entfernen', onclick: () => {
+          if (confirm(s.name + ' aus der Liste entfernen?')) { k.schueler.splice(i, 1); lkSpeichern(d); lkKlassen(box, k.id); } }}, '✕'))))));
+    const mehr = el('textarea', {class: 'eingabe', rows: '2', placeholder: 'Weitere Namen – einen pro Zeile', 'aria-label': 'Weitere Namen'});
+    det.append(el('div', {class: 'lk-scroll'}, tabelle),
+      el('div', {class: 'knopfreihe'},
+        el('button', {class: 'knopf mini', type: 'button', onclick: () => codesDrucken(k)}, '🖨️ Codes drucken'),
+        el('button', {class: 'knopf mini', type: 'button', onclick: () => csvSpeichern([['Name', 'Code']].concat(k.schueler.map(s => [s.name, codeAnzeige(s.code)])), 'Codes_' + k.name.replace(/[^\wäöüÄÖÜß-]+/g, '_') + '.csv')}, '📄 Als Excel-Liste'),
+        el('button', {class: 'knopf mini', type: 'button', onclick: () => { if (confirm('Klasse „' + k.name + '“ samt Liste löschen? (Abgegebene Ergebnisse bleiben gespeichert.)')) { d.klassen = d.klassen.filter(x => x !== k); lkSpeichern(d); lkKlassen(box); } }}, '🗑️ Klasse löschen')),
+      mehr,
+      el('button', {class: 'knopf mini', type: 'button', onclick: () => {
+        const v = alleCodes(); zeilenLesen(mehr.value).forEach(n => { const c = neuerCode(v); v.add(c); k.schueler.push({name: n, code: c}); }); lkSpeichern(d); lkKlassen(box, k.id); }}, '+ Hinzufügen'));
+    return det;
+  });
+  fuelle(box, 
+    lkHinweis(),
+    el('h3', null, 'Deine Klassen'),
+    d.klassen.length ? klassenListe : el('p', {class: 'leise'}, 'Noch keine Klasse angelegt.'),
+    el('h3', null, 'Neue Klasse anlegen'),
+    el('p', {class: 'leise klein'}, 'Jede Schülerin und jeder Schüler bekommt einen eigenen Code (z. B. M4R-T7X). Teile die Codes aus – die Schüler tippen ihn in der Wortarena unter „Code eingeben“ ein. Namen kommen nie ins Internet.'),
+    name, namen, el('div', {class: 'knopfreihe'}, anlegen),
+    el('h3', null, 'Sichern'),
+    el('div', {class: 'knopfreihe'},
+      el('button', {class: 'knopf mini', type: 'button', onclick: sichern}, '💾 Alles als Datei sichern'),
+      el('button', {class: 'knopf mini', type: 'button', onclick: () => laden.click()}, '📂 Sicherung laden'), laden));
+}
+function codesDrucken(k) {
+  let druck = document.getElementById('druck');
+  if (!druck) { druck = el('div', {id: 'druck'}); document.body.append(druck); }
+  druck.replaceChildren(el('h2', null, 'Wortarena – Codes ' + k.name),
+    el('div', {class: 'druck-gitter'}, k.schueler.map(s => el('div', {class: 'druck-zettel'},
+      el('b', null, s.name), el('div', {class: 'druck-code'}, codeAnzeige(s.code)),
+      el('div', {class: 'druck-klein'}, ONLINE_ADRESSE.replace('https://', '') + ' → „Code eingeben“')))));
+  document.body.classList.add('drucken');
+  const weg = () => { document.body.classList.remove('drucken'); window.removeEventListener('afterprint', weg); };
+  window.addEventListener('afterprint', weg);
+  setTimeout(() => { window.print(); setTimeout(weg, 1000); }, 50);
+}
+function lkAbgaben(box) {
+  const feld = el('textarea', {class: 'eingabe', rows: '8', placeholder: 'Abgabe-Texte hier einfügen (beginnen mit „AB1.“). Du kannst viele auf einmal einfügen, z. B. alles aus einem Teams-Chat oder aus den Aufgaben-Abgaben.', 'aria-label': 'Abgabe-Texte'});
+  const aus = el('div');
+  const los = el('button', {class: 'knopf haupt', type: 'button'}, 'Einlesen');
+  los.addEventListener('click', async () => {
+    const d = lkLaden();
+    const {abgaben, fehler} = await abgabenLesen(feld.value);
+    let neu = 0, doppelt = 0; const unbekannt = new Set(), wer = new Set();
+    abgaben.forEach(a => {
+      const liste = d.runden[a.c] || (d.runden[a.c] = []);
+      const keys = new Set(liste.map(r => r.key));
+      a.z.forEach(z => {
+        const r = {a: a.a, t: z[0], b: z[1], k: z[2], ty: z[3], r: z[4], n: z[5], p: z[6], art: z[7], d: z[8] || [], bn: z[9] || ''};
+        r.key = r.a + '|' + r.t + '|' + r.b + '|' + r.p + '|' + r.r;
+        if (keys.has(r.key)) { doppelt++; return; }
+        keys.add(r.key); liste.push(r); neu++;
+      });
+      if (lkName(d, a.c)) wer.add(lkName(d, a.c).name); else unbekannt.add(a.c);
+    });
+    lkSpeichern(d);
+    fuelle(aus, el('div', {class: 'rueck ' + (abgaben.length ? 'gut' : 'schlecht')},
+      el('p', {class: 'rueck-titel'}, abgaben.length ? '✅ ' + abgaben.length + (abgaben.length === 1 ? ' Abgabe' : ' Abgaben') + ' eingelesen' : 'Keine gültige Abgabe gefunden'),
+      el('p', null, neu + ' neue Runden' + (doppelt ? ', ' + doppelt + ' waren schon da' : '')),
+      wer.size ? el('p', {class: 'klein'}, 'Von: ' + [...wer].join(', ')) : null,
+      unbekannt.size ? el('p', {class: 'pruef-nein klein'}, 'Codes ohne Namen in deinen Klassen: ' + [...unbekannt].map(codeAnzeige).join(', ')) : null,
+      fehler.length ? el('p', {class: 'pruef-nein klein'}, fehler.length + ' Text(e) ungültig: ' + [...new Set(fehler)].join('; ')) : null),
+      abgaben.length ? el('button', {class: 'knopf', type: 'button', onclick: () => lehrkraftSeite('uebersicht')}, '📊 Zur Übersicht') : null);
+    if (abgaben.length) feld.value = '';
+  });
+  fuelle(box, lkHinweis(),
+    el('p', {class: 'leise klein'}, 'Die Schüler tippen in der Wortarena auf „📤 Abgeben“ und kopieren den Text nach Teams. Kopiere hier alle Texte hinein – doppelt Eingelesenes wird erkannt. Auch Abgaben aus Federleicht können hier eingelesen werden, sobald Federleicht das kann.'),
+    feld, el('div', {class: 'knopfreihe'}, los), aus);
+}
+function lkUebersicht(box, zustand) {
+  zustand = zustand || {};
+  const d = lkLaden();
+  const klassenWahl = el('select', {class: 'eingabe', 'aria-label': 'Klasse'},
+    d.klassen.map(k => el('option', {value: k.id}, k.name)), el('option', {value: '_ohne'}, 'Codes ohne Klasse'));
+  if (zustand.klasse) klassenWahl.value = zustand.klasse;
+  const zeitWahl = el('select', {class: 'eingabe', 'aria-label': 'Zeitraum'},
+    [['alle', 'Gesamter Zeitraum'], ['7', 'Letzte 7 Tage'], ['30', 'Letzte 30 Tage'], ['ab', 'Ab Datum …']].map(([v, t]) => el('option', {value: v}, t)));
+  zeitWahl.value = zustand.zeit || 'alle';
+  const ab = el('input', {class: 'eingabe', type: 'date', hidden: zeitWahl.value !== 'ab', value: zustand.ab || '', 'aria-label': 'Ab Datum'});
+  const neu = () => lkUebersicht(box, {klasse: klassenWahl.value, zeit: zeitWahl.value, ab: ab.value});
+  klassenWahl.addEventListener('change', neu); zeitWahl.addEventListener('change', neu); ab.addEventListener('change', neu);
+  const grenze = zeitWahl.value === '7' ? minutenJetzt() - 7 * 1440 : zeitWahl.value === '30' ? minutenJetzt() - 30 * 1440
+    : zeitWahl.value === 'ab' && ab.value ? Math.floor((new Date(ab.value + 'T00:00').getTime() - PRUEF_START) / 60000) : -Infinity;
+  const kl = d.klassen.find(k => k.id === klassenWahl.value);
+  const schueler = kl ? kl.schueler : Object.keys(d.runden).filter(c => !lkName(d, c)).map(c => ({name: '(ohne Namen)', code: c}));
+  const zeit = t => datumText(new Date(PRUEF_START + t * 60000));
+  const zeilen = schueler.map(s => {
+    const rs = (d.runden[s.code] || []).filter(r => r.t >= grenze).sort((x, y) => y.t - x.t);
+    const r = rs.reduce((a, x) => a + x.r, 0), n = rs.reduce((a, x) => a + x.n, 0), p = rs.reduce((a, x) => a + x.p, 0);
+    const jeB = {};
+    rs.forEach(x => (x.d && x.d.length ? x.d : [[x.b, x.r, x.n, x.bn]]).forEach(([c, rr, nn, nm]) => {
+      const k = x.a + '|' + c; jeB[k] = jeB[k] || {name: bereichLabel(x.a, c, nm || (c === x.b ? x.bn : '')), r: 0, n: 0}; jeB[k].r += rr; jeB[k].n += nn; }));
+    const schwach = Object.values(jeB).filter(b => b.n >= 4 && b.r / b.n < 0.6).sort((x, y) => x.r / x.n - y.r / y.n).map(b => b.name + ' (' + Math.round(100 * b.r / b.n) + ' %)');
+    return {s, rs, r, n, p, prozent: n ? Math.round(100 * r / n) : null, zuletzt: rs.length ? zeit(rs[0].t) : '–', bereiche: Object.keys(jeB).length, schwach};
+  });
+  const tabelle = el('table', {class: 'lk-tabelle'},
+    el('thead', null, el('tr', null, ['Name', 'Runden', 'Richtig', 'Punkte', 'Zuletzt', 'Schwächen'].map(t => el('th', null, t)))),
+    el('tbody', null, zeilen.map(z => {
+      const tr = el('tr', {class: 'klickbar', title: 'Antippen für alle Runden'}, el('td', null, z.s.name, el('br'), el('span', {class: 'leise klein pruefnr'}, codeAnzeige(z.s.code))),
+        el('td', null, String(z.rs.length)), el('td', null, z.prozent == null ? '–' : z.prozent + ' %'), el('td', null, String(z.p)),
+        el('td', {class: 'klein'}, z.zuletzt), el('td', {class: 'klein'}, z.schwach.slice(0, 3).join(', ') || (z.rs.length ? '–' : '')));
+      const det = el('tr', {hidden: true}, el('td', {colspan: '6'}, z.rs.length ? el('table', {class: 'lk-tabelle innen'},
+        z.rs.map(x => el('tr', null, el('td', {class: 'klein'}, zeit(x.t)), el('td', null, (x.a === 'F' ? 'Federleicht: ' : '') + bereichLabel(x.a, x.b, x.bn)),
+          el('td', {class: 'klein'}, (x.a === 'W' && STUFE[x.k] ? STUFE[x.k].name : x.k) + (x.art === 'w' ? ' · Wiederholung' : x.art === 'h' ? ' · Fehlerheft' : x.art === 'c' ? ' · Challenge' : '')),
+          el('td', null, x.r + '/' + x.n), el('td', null, x.p + ' P.')))) : el('span', {class: 'leise klein'}, 'Keine Runden im gewählten Zeitraum.')));
+      tr.addEventListener('click', () => { det.hidden = !det.hidden; });
+      return [tr, det];
+    })));
+  const csv = () => {
+    const kopf = [['Name', 'Code', 'Runden', 'Aufgaben richtig', 'Aufgaben gesamt', 'Prozent', 'Punkte', 'Zuletzt', 'Schwächen']];
+    csvSpeichern(kopf.concat(zeilen.map(z => [z.s.name, codeAnzeige(z.s.code), z.rs.length, z.r, z.n, z.prozent == null ? '' : z.prozent, z.p, z.zuletzt, z.schwach.join(', ')])),
+      'Wortarena_Uebersicht_' + (kl ? kl.name : 'ohne_Klasse').replace(/[^\wäöüÄÖÜß-]+/g, '_') + '.csv');
+  };
+  const csvRunden = () => csvSpeichern([['Name', 'Code', 'Datum', 'Spiel', 'Bereich', 'Stufe', 'Art', 'Richtig', 'Gesamt', 'Punkte']].concat(
+    zeilen.flatMap(z => z.rs.map(x => [z.s.name, codeAnzeige(z.s.code), zeit(x.t), x.a === 'F' ? 'Federleicht' : 'Wortarena', bereichLabel(x.a, x.b, x.bn),
+      x.a === 'W' && STUFE[x.k] ? STUFE[x.k].name : x.k, {n: 'Runde', w: 'Wiederholung', h: 'Fehlerheft', c: 'Challenge'}[x.art] || x.art, x.r, x.n, x.p]))),
+    'Wortarena_Runden_' + (kl ? kl.name : 'ohne_Klasse').replace(/[^\wäöüÄÖÜß-]+/g, '_') + '.csv');
+  fuelle(box, lkHinweis(),
+    d.klassen.length || Object.keys(d.runden).length ? [
+      el('div', {class: 'lk-filter'}, klassenWahl, zeitWahl, ab),
+      schueler.length ? el('div', {class: 'lk-scroll'}, tabelle) : el('p', {class: 'leise'}, 'Keine Einträge.'),
+      el('div', {class: 'knopfreihe'},
+        el('button', {class: 'knopf mini', type: 'button', onclick: csv}, '📄 Übersicht als Excel-Liste'),
+        el('button', {class: 'knopf mini', type: 'button', onclick: csvRunden}, '📄 Alle Runden als Excel-Liste')),
+      el('p', {class: 'leise klein'}, 'Schwächen: Bereiche mit mindestens 4 Aufgaben und weniger als 60 % richtig. Zeile antippen für alle Runden.')
+    ] : el('p', {class: 'leise'}, 'Lege zuerst unter „Klassen & Codes“ eine Klasse an und lies dann Abgaben ein.'));
+}
+function lkInfo(box) {
+  fuelle(box, 
+    el('h3', null, 'Link zu einer bestimmten Übung'),
+    el('p', {class: 'leise klein'}, 'Öffne einen Bereich (oder „Mix“). Unten auf der Seite steht „Link zu dieser Übung“. Den Link kannst du in Teams posten: Die Schüler landen direkt in dieser Übung.'),
+    el('h3', null, 'So funktionieren die Codes'),
+    el('p', {class: 'leise klein'}, '1. Klasse anlegen → jede Schülerin/jeder Schüler bekommt einen Code. 2. Die Schüler geben den Code einmal unter „Code eingeben“ ein. 3. Jede Runde wird auf ihrem Gerät mitgeschrieben. 4. Mit „📤 Abgeben“ kopieren sie einen Text nach Teams. 5. Du liest die Texte unter „Abgaben einlesen“ ein und siehst alles unter „Übersicht“.'),
+    el('h3', null, 'Version'),
+    el('p', {class: 'leise klein'}, 'Wortarena ' + VERSION + ' vom ' + VERSION_DATUM + '. Online: ' + ONLINE_ADRESSE));
+}
+function pruefBox(box) {
   const code = el('input', {class: 'eingabe code-eingabe', type: 'text', placeholder: 'z. B. 7K3P-9QXA-M2D4-HT8B', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Prüfnummer'});
   const name = el('input', {class: 'eingabe', type: 'text', placeholder: 'Name vom Blatt (freiwillig)', autocomplete: 'off', 'aria-label': 'Name vom Blatt', style: 'margin-top:8px'});
   const aus = el('div');
@@ -3685,18 +4035,10 @@ function lehrkraftSeite() {
       el('p', {class: 'klein'}, 'Vergleiche diese Angaben mit dem Blatt. Stimmen sie nicht überein, wurde das Blatt verändert.')));
   };
   code.addEventListener('input', pruefe); name.addEventListener('input', pruefe);
-  zeige(
-    el('button', {class: 'knopf mini', type: 'button', onclick: start}, '← Zurück'),
-    el('div', {class: 'karte'},
-      el('h2', null, '👩‍🏫 Für Lehrkräfte'),
-      el('h3', null, 'Ergebnisblatt kontrollieren'),
-      el('p', {class: 'leise klein'}, 'Jedes Ergebnisblatt (PDF oder Word) hat eine Prüfnummer. Tippe sie hier ein: Du siehst Ergebnis, Punkte, Zeitpunkt und Bereich, die beim Erstellen wirklich gespeichert wurden.'),
-      code, name, aus,
-      el('h3', null, 'Link zu einer bestimmten Übung'),
-      el('p', {class: 'leise klein'}, 'Öffne einen Bereich (oder „Mix“). Unten auf der Seite steht „Link zu dieser Übung“. Den Link kannst du in Teams posten: Die Schüler landen direkt in dieser Übung.'),
-      el('h3', null, 'Version'),
-      el('p', {class: 'leise klein'}, 'Wortarena ' + VERSION + ' vom ' + VERSION_DATUM + '. Online: ' + ONLINE_ADRESSE)));
-  code.focus();
+  box.replaceChildren(
+    el('h3', null, 'Ergebnisblatt kontrollieren'),
+    el('p', {class: 'leise klein'}, 'Jedes Ergebnisblatt (PDF oder Word) hat eine Prüfnummer. Tippe sie hier ein: Du siehst Ergebnis, Punkte, Zeitpunkt und Bereich, die beim Erstellen wirklich gespeichert wurden.'),
+    code, name, aus);
 }
 function herunterladen(blob, name) {
   const url = URL.createObjectURL(blob);
