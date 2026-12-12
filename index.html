@@ -400,6 +400,794 @@ details.klasse summary{cursor:pointer}
   st = Stufe: 1 Leicht (1.–2. Jg.), 2 Mittel (3. Jg.), 3 Schwer (4.–5. Jg.)
   "a" = eigene Arbeitsanweisung (optional)
 -->
+<script>
+/* SPIELWELT-ANFANG */
+/* Spielwelt: Profil, Münzen, Avatar-Laden, Welten und Klassenrangliste.
+   Gemeinsamer Baustein für Wortarena und Federleicht (Quelle: sprachspiel/spielwelt/spielwelt.js).
+   Alles bleibt im Browser (localStorage, Schlüssel PKEY). Liegen beide Spiele unter derselben Adresse
+   (deutsch-ueben.github.io), teilen sie sich auf einem Gerät Profil, Münzen und Welten. */
+const SW = (function () {
+  'use strict';
+  const PKEY = 'deutsch-ueben-profil-v1';
+  const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const EPOCH = Date.UTC(2026, 0, 1);
+  const SALZ_STAND = 'spielstand-2026';
+  const SALZ_RL = 'rangliste-2026';
+  let C = {};
+
+  /* ---------- Hilfen ---------- */
+  function h(tag, props, ...kinder) {
+    const e = document.createElement(tag);
+    if (props) for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') e.className = v;
+      else if (k === 'style') e.setAttribute('style', v);
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else if (v === true) e.setAttribute(k, '');
+      else e.setAttribute(k, v);
+    }
+    for (const c of kinder.flat(Infinity)) { if (c == null || c === false) continue; e.append(c instanceof Node ? c : document.createTextNode(String(c))); }
+    return e;
+  }
+  function fuelle(z, ...k) { z.replaceChildren(...k.flat(Infinity).filter(x => x != null && x !== false)); }
+  function fnv(s) { let x = 2166136261; for (const c of s) { x ^= c.codePointAt(0); x = Math.imul(x, 16777619); } return x >>> 0; }
+  function b32(x, n) { let o = ''; for (let i = 0; i < n; i++) { o += B32[x & 31]; x >>>= 5; } return o; }
+  function heute() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function zeige(...k) { C.zeige(...k); }
+  function toast(t) { if (C.toast) C.toast(t); }
+  function konfetti(n) { if (C.konfetti) C.konfetti(n); }
+  function ton(a) { if (C.ton) C.ton(a); }
+  function zurueckKnopf(text, fn) { return h('button', {class: 'knopf mini', type: 'button', onclick: fn}, text); }
+  function kopieren(text, knopf, fertigText) {
+    const alt = knopf.textContent;
+    const ok = () => { knopf.textContent = fertigText || 'Kopiert ✓'; setTimeout(() => { knopf.textContent = alt; }, 2500); };
+    try { navigator.clipboard.writeText(text).then(ok, () => { knopf.textContent = 'Bitte markieren und kopieren'; }); }
+    catch (e) { knopf.textContent = 'Bitte markieren und kopieren'; }
+  }
+  function datumKurz(d) { return d.toLocaleDateString('de-AT', {day: 'numeric', month: 'numeric'}); }
+  function datumLang(d) { return d.toLocaleDateString('de-AT'); }
+  function zahl(n) { return Number(n || 0).toLocaleString('de-AT'); }
+
+  /* ---------- Daten: Avatare, Interessen, Laden ---------- */
+  const FREI = ['🦊', '🐼', '🐸', '🦄', '🐱', '🐯', '🐨', '🐙', '🦉', '🐲', '🤖', '👾', '🦖', '🐧', '🐝', '🦁', '🐺', '🦋'];
+  const INTERESSEN = [
+    ['volleyball', 'Volleyball', '🏐', 'sport'], ['reiten', 'Reiten', '🐎', 'hof'], ['fussball', 'Fußball', '⚽', 'sport'],
+    ['tanzen', 'Tanzen', '💃', 'creator'], ['gaming', 'Gaming', '🎮', 'gaming'], ['social', 'Social Media', '📱', 'creator'],
+    ['foto', 'Fotografieren', '📷', 'creator'], ['filme', 'Filme und Serien', '🎬', 'creator'], ['zeichnen', 'Zeichnen', '🎨', 'atelier'],
+    ['mode', 'Mode', '👗', 'atelier'], ['beauty', 'Beauty', '💄', 'atelier'], ['schreiben', 'Schreiben', '✍️', 'buch'],
+    ['haustiere', 'Haustiere', '🐶', 'hof'], ['bauernhof', 'Bauernhof', '🐄', 'hof'], ['kochen', 'Kochen und Backen', '🍳', 'restaurant'],
+    ['reisen', 'Reisen', '✈️', 'haus'], ['wirtschaft', 'Wirtschaft und Geld', '💰', 'restaurant'], ['freunde', 'Freunde treffen', '🤝', 'haus'],
+    ['feuerwehr', 'Feuerwehr', '🚒', 'feuerwehr']
+  ].map(([id, n, i, w]) => ({id, n, i, w}));
+  const INT = {}; INTERESSEN.forEach(x => { INT[x.id] = x; });
+  const MAX_INTERESSEN = 5;
+  const HG_STANDARD = 'linear-gradient(135deg,#a78bfa,#f472b6)';
+  const KATEGORIEN = [['kopf', '🧢 Kopf'], ['brille', '🕶️ Brillen'], ['hand', '⚽ In der Hand'], ['hg', '🎨 Hintergrund'], ['rahmen', '🖼️ Rahmen'], ['tier', '🐾 Neue Avatare']];
+  /* [id, Kategorie, Name, Zeichen oder CSS, Preis, Interessen] */
+  const AUSSTATTUNG = [
+    ['kappe', 'kopf', 'Kappe', '🧢', 30, 'fussball volleyball gaming'], ['schleife', 'kopf', 'Schleife', '🎀', 30, 'mode beauty'],
+    ['blume', 'kopf', 'Blume', '🌸', 30, 'mode haustiere'], ['strohhut', 'kopf', 'Strohhut', '👒', 50, 'bauernhof reiten reisen'],
+    ['kopfhoerer', 'kopf', 'Kopfhörer', '🎧', 70, 'gaming tanzen filme'], ['helm', 'kopf', 'Helm', '🪖', 60, 'feuerwehr'],
+    ['zylinder', 'kopf', 'Zylinder', '🎩', 80, 'filme mode'], ['doktorhut', 'kopf', 'Absolventenhut', '🎓', 150, 'schreiben wirtschaft'],
+    ['krone', 'kopf', 'Krone', '👑', 400, ''],
+    ['brille', 'brille', 'Brille', '👓', 30, 'schreiben'], ['taucherbrille', 'brille', 'Taucherbrille', '🥽', 50, 'reisen'],
+    ['sonnenbrille', 'brille', 'Sonnenbrille', '🕶️', 60, 'social mode reisen'],
+    ['herz', 'hand', 'Herz', '💖', 20, 'freunde'], ['karotte', 'hand', 'Karotte', '🥕', 20, 'reiten bauernhof haustiere'],
+    ['feder', 'hand', 'Feder', '🪶', 30, 'schreiben'], ['buch', 'hand', 'Bücher', '📚', 30, 'schreiben'],
+    ['fussball', 'hand', 'Fußball', '⚽', 40, 'fussball'], ['volleyball', 'hand', 'Volleyball', '🏐', 40, 'volleyball'],
+    ['pinsel', 'hand', 'Farbpalette', '🎨', 40, 'zeichnen'], ['pfanne', 'hand', 'Pfanne', '🍳', 40, 'kochen'],
+    ['lippenstift', 'hand', 'Lippenstift', '💄', 40, 'beauty'], ['handy', 'hand', 'Handy', '📱', 50, 'social'],
+    ['controller', 'hand', 'Controller', '🎮', 60, 'gaming'], ['kamera', 'hand', 'Kamera', '📷', 60, 'foto social'],
+    ['koffer', 'hand', 'Koffer', '🧳', 60, 'reisen'], ['loescher', 'hand', 'Feuerlöscher', '🧯', 50, 'feuerwehr'],
+    ['mikrofon', 'hand', 'Mikrofon', '🎤', 70, 'tanzen filme social'], ['geld', 'hand', 'Geldsack', '💰', 90, 'wirtschaft'],
+    ['pokal', 'hand', 'Pokal', '🏆', 300, ''],
+    ['wald', 'hg', 'Wald', 'linear-gradient(135deg,#16a34a,#a3e635)', 40, 'bauernhof reiten'],
+    ['ozean', 'hg', 'Ozean', 'linear-gradient(135deg,#0ea5e9,#22d3ee)', 40, 'reisen'],
+    ['sonnenuntergang', 'hg', 'Sonnenuntergang', 'linear-gradient(135deg,#f97316,#ec4899)', 40, 'foto'],
+    ['rasen', 'hg', 'Spielfeld', 'repeating-linear-gradient(90deg,#16a34a 0 8px,#22c55e 8px 16px)', 60, 'fussball'],
+    ['sand', 'hg', 'Beachplatz', 'linear-gradient(160deg,#fde68a,#f59e0b)', 60, 'volleyball reisen'],
+    ['neon', 'hg', 'Neon', 'linear-gradient(135deg,#22d3ee,#a855f7,#ec4899)', 100, 'gaming tanzen'],
+    ['galaxie', 'hg', 'Galaxie', 'radial-gradient(circle at 30% 30%,#a78bfa,#312e81 60%,#0f0b20)', 120, 'gaming filme'],
+    ['regenbogen', 'hg', 'Regenbogen', 'linear-gradient(135deg,#ef4444,#f59e0b,#eab308,#22c55e,#3b82f6,#a855f7)', 150, ''],
+    ['feuer', 'hg', 'Feuer', 'linear-gradient(0deg,#dc2626,#f97316,#fde047)', 80, 'feuerwehr'],
+    ['gold', 'hg', 'Gold', 'linear-gradient(135deg,#fde68a,#f59e0b,#b45309)', 250, ''],
+    ['silber', 'rahmen', 'Silberrahmen', 'border-color:#e5e7eb;box-shadow:0 0 0 3px #9ca3af', 60, ''],
+    ['feuerrahmen', 'rahmen', 'Feuerrahmen', 'border-color:#fde047;box-shadow:0 0 0 3px #f97316,0 0 12px #ef4444', 150, 'feuerwehr'],
+    ['regenbogenrahmen', 'rahmen', 'Regenbogenrahmen', 'border-color:#fff;box-shadow:0 0 0 2px #ef4444,0 0 0 4px #eab308,0 0 0 6px #22c55e,0 0 0 8px #3b82f6', 180, ''],
+    ['goldrahmen', 'rahmen', 'Goldrahmen', 'border-color:#fde68a;box-shadow:0 0 0 3px #f59e0b,0 0 14px #fbbf24', 200, ''],
+    ['pferd', 'tier', 'Pferd', '🐴', 60, 'reiten bauernhof'], ['hund', 'tier', 'Hund', '🐶', 60, 'haustiere'],
+    ['affe', 'tier', 'Affe', '🐵', 60, 'freunde'], ['igel', 'tier', 'Igel', '🦔', 60, 'haustiere'],
+    ['schildkroete', 'tier', 'Schildkröte', '🐢', 60, 'reisen'], ['waschbaer', 'tier', 'Waschbär', '🦝', 80, 'gaming'],
+    ['delfin', 'tier', 'Delfin', '🐬', 80, 'reisen'], ['flamingo', 'tier', 'Flamingo', '🦩', 80, 'mode tanzen'],
+    ['kuh', 'tier', 'Kuh', '🐮', 60, 'bauernhof'], ['adler', 'tier', 'Adler', '🦅', 120, 'fussball'],
+    ['hai', 'tier', 'Hai', '🦈', 120, 'volleyball'], ['drache', 'tier', 'Drache', '🐉', 200, ''],
+    ['cool', 'tier', 'Cooler Smiley', '😎', 40, 'social']
+  ].map(([id, kat, n, i, p, t]) => ({id, kat, n, i, p, t: t ? t.split(' ') : []}));
+  const AUS = {}; AUSSTATTUNG.forEach(x => { AUS[x.id] = x; });
+
+  /* ---------- Daten: Welten ---------- */
+  const KOSTEN = [0, 60, 120, 200, 300, 420, 560, 720, 900, 1100];
+  const LERN = [0, 20, 50, 100, 170, 260, 370, 500, 650, 820];
+  function teile(liste) { return liste.map(([id, n, i, p, ab]) => ({id, n, i, p, ab: ab || 0})); }
+  const WELTEN = [
+    {id: 'hof', n: 'Stall und Hof', i: '🐎', text: 'Kaufe Tiere, baue deinen Stall aus und mach aus der kleinen Weide ein Gestüt.',
+      stufen: ['Kleine Weide', 'Unterstand', 'Stall', 'Reitstall', 'Bauernhof', 'Großer Hof', 'Gestüt', 'Turnierhof', 'Pferdezucht mit Preisen', 'Legendäres Gestüt'],
+      teile: teile([['heu', 'Heuballen', '🌾', 10], ['karotten', 'Karotten', '🥕', 8], ['baum', 'Baum', '🌳', 12], ['blumen', 'Blumen', '🌼', 8], ['hase', 'Hase', '🐇', 30],
+        ['katze', 'Katze', '🐈', 40, 1], ['huhn', 'Huhn', '🐔', 25, 1], ['hund', 'Hund', '🐕', 50, 1], ['pferd', 'Pferd', '🐴', 120, 2], ['ente', 'Ente', '🦆', 30, 2],
+        ['scheune', 'Scheune', '🛖', 120, 3], ['schaf', 'Schaf', '🐑', 50, 3], ['ziege', 'Ziege', '🐐', 50, 3], ['kuh', 'Kuh', '🐄', 90, 4], ['schwein', 'Schwein', '🐖', 60, 4],
+        ['traktor', 'Traktor', '🚜', 150, 4], ['rosette', 'Siegerschleife', '🎖️', 100, 5], ['haus', 'Bauernhaus', '🏡', 200, 5], ['pokal', 'Turnierpokal', '🏆', 220, 6],
+        ['einhorn', 'Einhorn', '🦄', 500, 8]]),
+      gut: ['Dein Pferd hat beim Turnier eine Siegerschleife gewonnen! 🎀', 'Alle Tiere sind satt, gestriegelt und zufrieden. 🐾', 'Ein Fohlen ist auf die Welt gekommen! 🐴'],
+      mittel: ['Ein ruhiger Tag am Hof. Die Tiere grasen auf der Weide. 🌾', 'Du hast den Stall ausgemistet – alles wieder sauber. 🧹'],
+      schwach: ['Der Zaun hat ein Loch, die Hühner sind ausgebüxt. Beim nächsten Mal klappt’s besser! 🐔']},
+    {id: 'sport', n: 'Sportkarriere', i: '⚽', varianten: {fussball: ['Fußball', '⚽'], volleyball: ['Volleyball', '🏐']},
+      text: 'Starte im Nachwuchsteam und steig Liga um Liga auf – bis ins Nationalteam und am Ende als Trainer:in.',
+      stufen: ['Nachwuchsteam', 'Reserve', 'Kampfmannschaft', 'Landesliga', 'Regionalliga', '2. Liga', 'Bundesliga', 'Europacup', 'Nationalteam', 'Trainer:in'],
+      teile: teile([['ball', 'Ball', '⚽', 10], ['trikot', 'Trikot', '👕', 20], ['schuhe', 'Sportschuhe', '👟', 25], ['flasche', 'Trinkflasche', '🥤', 8], ['uhr', 'Stoppuhr', '⏱️', 20],
+        ['tor', 'Tor / Netz', '🥅', 60, 1], ['fahne', 'Vereinsfahne', '🚩', 15, 1], ['fans', 'Fans', '🙌', 40, 2], ['foto', 'Mannschaftsfoto', '📸', 50, 3], ['medaille', 'Medaille', '🏅', 80, 3],
+        ['licht', 'Flutlicht', '💡', 70, 4], ['bus', 'Mannschaftsbus', '🚌', 150, 5], ['tv', 'Fernsehkamera', '🎥', 90, 5], ['pokal', 'Meisterpokal', '🏆', 250, 6],
+        ['stadion', 'Stadion', '🏟️', 300, 6], ['flagge', 'Österreich-Fahne', '🇦🇹', 120, 8], ['taktik', 'Taktiktafel', '📋', 60, 9]])},
+    {id: 'creator', n: 'Creator-Studio', i: '🎬', text: 'Filme, fotografiere, tanze: Bau dein Studio aus und sammle Follower – vom ersten Handyvideo bis zur Preisverleihung.',
+      stufen: ['Erstes Handyvideo', '50 Follower', '500 Follower', '2.000 Follower', '10.000 Follower', '50.000 Follower', 'Eigene Show', 'Kinofilm', 'Preisverleihung', 'Star'],
+      teile: teile([['handy', 'Handy', '📱', 10], ['licht', 'Ringlicht', '💡', 25], ['noten', 'Musik', '🎶', 20], ['tanzschuhe', 'Tanzschuhe', '🩰', 30, 1], ['mikro', 'Mikrofon', '🎤', 40, 1],
+        ['kamera', 'Fotokamera', '📷', 50, 1], ['video', 'Videokamera', '🎥', 90, 2], ['laptop', 'Laptop zum Schneiden', '💻', 80, 2], ['box', 'Lautsprecher', '🔊', 50, 2],
+        ['klappe', 'Filmklappe', '🎬', 60, 3], ['fans', 'Fans', '🙌', 40, 3], ['scheinwerfer', 'Scheinwerfer', '🔦', 40, 3], ['buehne', 'Bühne', '🎪', 120, 4],
+        ['popcorn', 'Popcorn', '🍿', 15, 5], ['stern', 'Stern am Walk of Fame', '⭐', 100, 6], ['trophaee', 'Filmpreis', '🏆', 250, 8]]),
+      gut: ['Dein neues Video geht viral: Hunderte neue Follower! 📈', 'Deine Tanzchoreo wird überall nachgetanzt! 💃', 'Ein Magazin will dein Foto aufs Titelblatt! 📸'],
+      mittel: ['Dein Video bekommt ein paar nette Kommentare. 💬', 'Ein gemütlicher Drehtag im Studio. 🎥'],
+      schwach: ['Der Akku war leer – heute gab es kein neues Video. 🔋']},
+    {id: 'atelier', n: 'Atelier und Modelabel', i: '🎨', text: 'Zeichne Entwürfe, nähe deine erste Kollektion und bring dein eigenes Label auf den Laufsteg.',
+      stufen: ['Skizzenbuch', 'Eigener Zeichentisch', 'Kleines Atelier', 'Erste Kollektion', 'Eigener Laden', 'Modenschau in der Stadt', 'Fashion Week', 'Internationales Label', 'Designpreis', 'Modelegende'],
+      teile: teile([['stift', 'Stifte', '✏️', 8], ['palette', 'Farbpalette', '🎨', 20], ['pinsel', 'Pinsel', '🖌️', 15], ['faden', 'Faden', '🧵', 15], ['wolle', 'Wolle', '🧶', 15], ['schere', 'Schere', '✂️', 12],
+        ['shirt', 'Shirt', '👚', 30, 1], ['kleid', 'Kleid', '👗', 40, 1], ['lippenstift', 'Lippenstift', '💄', 30, 1], ['nagellack', 'Nagellack', '💅', 25, 1],
+        ['schuhe', 'Schuhe', '👠', 50, 2], ['tasche', 'Tasche', '👜', 60, 2], ['brille', 'Sonnenbrille', '🕶️', 40, 2], ['spiegel', 'Spiegel', '🪞', 70, 3], ['bild', 'Bilderrahmen', '🖼️', 60, 3],
+        ['kamera', 'Fotoshooting', '📸', 80, 4], ['diamant', 'Diamant', '💎', 200, 7], ['krone', 'Designerkrone', '👑', 300, 8]]),
+      gut: ['Deine neue Kollektion ist ausverkauft! 👗', 'Ein Model will unbedingt dein Kleid tragen! ✨', 'Deine Zeichnung hängt jetzt in einer Galerie! 🖼️'],
+      mittel: ['Du hast an neuen Entwürfen gezeichnet. ✏️', 'Ein ruhiger Tag an der Nähmaschine. 🧵'],
+      schwach: ['Der Stoff ist gerissen – morgen nähst du neu! 🧵']},
+    {id: 'buch', n: 'Vom Tagebuch zum Bestseller', i: '✍️', text: 'Schreib dich nach oben: vom Tagebuch über die Schülerzeitung bis zum eigenen Buch und zum Literaturpreis.',
+      stufen: ['Tagebuch', 'Geschichtenheft', 'Schülerzeitung', 'Eigener Blog', 'Erste Lesung', 'Schreibwettbewerb', 'Eigenes Buch', 'Bestseller', 'Verfilmung', 'Literaturpreis'],
+      teile: teile([['heft', 'Heft', '📓', 8], ['fueller', 'Füller', '🖋️', 15], ['kerze', 'Kerze', '🕯️', 12], ['tee', 'Tee', '☕', 10], ['pflanze', 'Pflanze', '🪴', 15], ['lampe', 'Lampe', '💡', 20],
+        ['buecher', 'Bücherstapel', '📚', 30, 1], ['katze', 'Schreibkatze', '🐈', 50, 2], ['sofa', 'Lesesofa', '🛋️', 80, 2], ['laptop', 'Laptop', '💻', 70, 3], ['bild', 'Bild', '🖼️', 40, 3],
+        ['mikro', 'Lesungsmikrofon', '🎤', 50, 4], ['urkunde', 'Urkunde', '📜', 100, 5], ['medaille', 'Medaille', '🏅', 150, 7], ['film', 'Filmkamera', '🎥', 120, 8], ['pokal', 'Literaturpreis', '🏆', 300, 9]]),
+      gut: ['Deine Geschichte wurde in der Schülerzeitung abgedruckt! 📰', 'Bei deiner Lesung gab es großen Applaus! 👏', 'Ein Verlag hat dir geschrieben! ✉️'],
+      mittel: ['Du hast zwei Seiten weitergeschrieben. ✍️', 'Ein gemütlicher Lesenachmittag. 📚'],
+      schwach: ['Schreibblockade – morgen fließen die Wörter wieder! 💭']},
+    {id: 'gaming', n: 'Gaming-Zimmer', i: '🎮', text: 'Bau dein Gaming-Zimmer aus, spiel Turniere und gründe am Ende dein eigenes Spiele-Studio.',
+      stufen: ['Handyspiele', 'Erste Konsole', 'Gaming-Ecke', 'Eigener PC', 'Streaming-Setup', 'Turnierteam', 'E-Sport-Liga', 'E-Sport-Profi', 'Eigenes Spiele-Studio', 'Gaming-Legende'],
+      teile: teile([['controller', 'Controller', '🎮', 20], ['joystick', 'Joystick', '🕹️', 30], ['getraenk', 'Getränk', '🥤', 8], ['pizza', 'Pizza', '🍕', 10],
+        ['licht', 'Lichtleiste', '💡', 30, 1], ['kopfhoerer', 'Headset', '🎧', 40, 1], ['sessel', 'Gaming-Sessel', '🪑', 50, 2], ['bildschirm', 'Bildschirm', '🖥️', 80, 2],
+        ['tastatur', 'Tastatur', '⌨️', 40, 3], ['maus', 'Maus', '🖱️', 25, 3], ['kamera', 'Streaming-Kamera', '📹', 70, 4], ['alien', 'Maskottchen', '👾', 60, 5],
+        ['medaille', 'Turniermedaille', '🥇', 120, 6], ['pokal', 'E-Sport-Pokal', '🏆', 250, 7], ['roboter', 'Spielfigur', '🤖', 150, 8]]),
+      gut: ['Dein Team hat das Turnier gewonnen! 🏆', 'Dein Stream hatte heute so viele Zuschauer wie noch nie! 📈', 'Du hast einen neuen Highscore aufgestellt! 🎮'],
+      mittel: ['Ein entspannter Spieleabend mit Freunden. 🎮', 'Du hast ein neues Level geschafft. ⭐'],
+      schwach: ['Lag im Finale! Beim nächsten Turnier klappt’s. 📶']},
+    {id: 'restaurant', n: 'Restaurant und Start-up', i: '🍳', text: 'Vom Kochen zu Hause zum eigenen Lokal – und als Unternehmer:in bis zur Firma mit Filialen.',
+      stufen: ['Kochen zu Hause', 'Imbissstand', 'Foodtruck', 'Café', 'Restaurant', 'Lokal mit Auszeichnung', 'Zweites Lokal', 'Eigene Marke', 'Firma mit Filialen', 'Gastro-Legende'],
+      teile: teile([['pfanne', 'Pfanne', '🍳', 10], ['topf', 'Eintopf', '🥘', 20], ['pizza', 'Pizza', '🍕', 15], ['burger', 'Burger', '🍔', 15], ['kuchen', 'Torte', '🍰', 20], ['kaffee', 'Kaffee', '☕', 12],
+        ['gedeck', 'Gedeck', '🍽️', 25, 1], ['stuhl', 'Stuhl', '🪑', 25, 1], ['kassa', 'Kassa', '💰', 60, 2], ['truck', 'Foodtruck', '🚚', 150, 2], ['koch', 'Koch / Köchin', '🧑‍🍳', 100, 3],
+        ['blumen', 'Tischblumen', '💐', 20, 3], ['stern', 'Auszeichnung', '⭐', 120, 5], ['kurve', 'Umsatzkurve', '📈', 80, 6], ['laden', 'Filiale', '🏪', 200, 7], ['pokal', 'Gastro-Preis', '🏆', 250, 9]]),
+      gut: ['Alle Tische sind voll – die Gäste lieben dein Essen! 😋', 'Eine Zeitung hat dein Lokal gelobt! 📰', 'Rekordumsatz heute! 💰'],
+      mittel: ['Ein normaler Tag mit zufriedenen Stammgästen. ☕', 'Du hast ein neues Rezept ausprobiert. 🍳'],
+      schwach: ['Die Torte ist zusammengefallen – morgen backst du eine neue! 🍰']},
+    {id: 'haus', n: 'Haus und Freunde', i: '🏠', text: 'Richte dein Zimmer ein, lade Freunde ein, sammle Andenken von Reisen – bis zum Traumhaus.',
+      stufen: ['Eigenes Zimmer', 'Zimmer mit Balkon', 'Kleine Wohnung', 'Große Wohnung', 'Kleines Haus', 'Haus mit Garten', 'Haus mit Pool', 'Villa', 'Villa am See', 'Traumhaus'],
+      teile: teile([['bett', 'Bett', '🛏️', 30], ['stuhl', 'Stuhl', '🪑', 20], ['lampe', 'Lampe', '💡', 15], ['pflanze', 'Pflanze', '🪴', 12], ['buecher', 'Bücher', '📚', 25],
+        ['sofa', 'Sofa', '🛋️', 60, 1], ['tv', 'Fernseher', '📺', 70, 1], ['gitarre', 'Gitarre', '🎸', 50, 1], ['karte', 'Weltkarte', '🗺️', 30, 1], ['koffer', 'Koffer', '🧳', 40, 2],
+        ['globus', 'Globus', '🌍', 50, 2], ['freunde', 'Freunde', '👫', 60, 2], ['party', 'Party', '🎉', 50, 3], ['torte', 'Geburtstagstorte', '🎂', 30, 3], ['modell', 'Feuerwehrauto-Modell', '🚒', 80, 4],
+        ['baum', 'Gartenbaum', '🌳', 20, 5], ['pool', 'Pool', '🏊', 200, 6], ['auto', 'Auto', '🚗', 250, 7], ['boot', 'Boot', '⛵', 300, 8]]),
+      gut: ['Deine Freunde waren zu Besuch – beste Party des Jahres! 🎉', 'Du hast ein Andenken von einer Reise mitgebracht! 🧳', 'Dein Zimmer sieht richtig gemütlich aus! 🛋️'],
+      mittel: ['Ein gemütlicher Abend zu Hause. 🍿', 'Du hast ein bisschen umgeräumt. 🪴'],
+      schwach: ['Chaos im Zimmer – Zeit zum Aufräumen! 🧹']},
+    {id: 'feuerwehr', n: 'Feuerwehrhaus', i: '🚒', text: 'Von der Feuerwehrjugend zum Kommando: Rüste dein Feuerwehrhaus aus und meistere Einsätze.',
+      stufen: ['Feuerwehrjugend', 'Probezeit', 'Feuerwehrmitglied', 'Atemschutz', 'Gruppenkommandant:in', 'Zugskommandant:in', 'Kommandant:in', 'Bezirk', 'Landesfeuerwehr', 'Feuerwehr-Legende'],
+      teile: teile([['helm', 'Helm', '🪖', 20], ['loescher', 'Feuerlöscher', '🧯', 25], ['wasser', 'Wasser', '💧', 10], ['pflaster', 'Erste Hilfe', '🩹', 15],
+        ['leiter', 'Leiter', '🪜', 40, 1], ['funk', 'Funkgerät', '📻', 30, 1], ['sirene', 'Blaulicht', '🚨', 40, 2], ['hund', 'Suchhund', '🐕', 50, 3], ['auto', 'Löschfahrzeug', '🚒', 200, 3],
+        ['rettung', 'Rettungsauto', '🚑', 150, 4], ['medaille', 'Ehrenzeichen', '🎖️', 120, 5], ['haus', 'Feuerwehrhaus', '🏠', 150, 6], ['heli', 'Hubschrauber', '🚁', 300, 7], ['pokal', 'Leistungsabzeichen', '🏆', 250, 8]]),
+      gut: ['Einsatz erfolgreich: Die Katze ist sicher vom Baum geholt! 🐈', 'Bei der Übung war deine Gruppe die schnellste! ⏱️', 'Das Dorf bedankt sich für deinen Einsatz! 👏'],
+      mittel: ['Eine ruhige Schicht: Fahrzeuge gewaschen, Geräte geprüft. 🧽', 'Heute stand eine Schulung auf dem Plan. 📋'],
+      schwach: ['Der Schlauch hatte einen Knick – bei der nächsten Übung klappt’s! 💧']}
+  ];
+  const WELT = {}; WELTEN.forEach(w => { WELT[w.id] = w; });
+
+  /* ---------- Profil speichern ---------- */
+  function neu() { return {v: 1, name: '', avatar: '', interessen: [], sonst: '', muenzen: 0, verdient: 0, lern: 0, besitz: {}, an: {}, welten: {}, heute: {d: '', z: {}}, erstellt: null, rl: null, zuletztWelt: null}; }
+  function P() { try { const t = localStorage.getItem(PKEY); if (t) return Object.assign(neu(), JSON.parse(t)); } catch (e) { /* kein Speicher */ } return neu(); }
+  function speichern(p) { try { localStorage.setItem(PKEY, JSON.stringify(p)); return true; } catch (e) { return false; } }
+  function aendern(fn) { const p = P(); const r = fn(p); speichern(p); return r; }
+  function nameSauber(s) { return String(s || '').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16); }
+  function avatarZeichen(p) { p = p || P(); return p.avatar || (C.standardAvatar ? C.standardAvatar() : '') || '🦊'; }
+  function empfohleneWelten(p) {
+    p = p || P();
+    const ids = [];
+    p.interessen.forEach(i => { const w = INT[i] && INT[i].w; if (w && !ids.includes(w)) ids.push(w); });
+    if (!ids.includes('haus') && (p.sonst || !ids.length)) ids.push('haus');
+    return ids;
+  }
+
+  /* ---------- Avatar zeichnen ---------- */
+  function avatar(gr, p, probe) {
+    p = p || P();
+    const an = Object.assign({}, p.an, probe || {});
+    const teil = kat => an[kat] && AUS[an[kat]] && AUS[an[kat]].kat === kat ? AUS[an[kat]] : null;
+    const hg = teil('hg'), ra = teil('rahmen');
+    const tier = probe && probe.tier ? AUS[probe.tier].i : avatarZeichen(p);
+    return h('span', {class: 'sw-av', 'aria-hidden': 'true', style: '--g:' + gr + 'px;background:' + (hg ? hg.i : HG_STANDARD) + (ra ? ';' + ra.i : '')},
+      h('span', {class: 'sw-av-tier'}, tier),
+      teil('brille') ? h('span', {class: 'sw-av-brille'}, teil('brille').i) : null,
+      teil('kopf') ? h('span', {class: 'sw-av-kopf'}, teil('kopf').i) : null,
+      teil('hand') ? h('span', {class: 'sw-av-hand'}, teil('hand').i) : null);
+  }
+  function muenzKnoten(p) { return h('span', {class: 'sw-muenzen', title: 'Deine Münzen'}, '🪙 ' + zahl((p || P()).muenzen)); }
+
+  /* ---------- Münzen verdienen ---------- */
+  /* r = {richtig, n, wert (1 leicht … 3 schwer), art: n|w|h|c, schluessel (Bereich+Stufe+Übungsart), zusatz, zusatzText} */
+  function rundeBelohnen(r) {
+    return aendern(p => {
+      const tag = heute();
+      if (p.heute.d !== tag) p.heute = {d: tag, z: {}};
+      const k = r.art + '|' + (r.schluessel || '');
+      const schon = p.heute.z[k] || 0;
+      p.heute.z[k] = schon + 1;
+      const faktor = schon < 3 ? 1 : schon < 5 ? 0.5 : 0.25;
+      const wert = Math.max(1, Math.min(3, r.wert || 1));
+      const jeRichtig = r.art === 'h' ? Math.max(2, wert) : r.art === 'w' ? 1 : wert;
+      let basis = r.richtig * jeRichtig;
+      const fehlerfrei = r.n >= 5 && r.richtig === r.n;
+      if (fehlerfrei && r.art !== 'w') basis += 5;
+      const m = Math.round(basis * faktor) + (r.zusatz || 0);
+      p.muenzen += m; p.verdient += m; p.lern += Math.round(r.richtig * faktor);
+      const q = r.n ? r.richtig / r.n : 0;
+      return {muenzen: m, faktor, fehlerfrei, zusatzText: r.zusatz ? r.zusatzText : '', ereignis: ereignis(p, q), lern: p.lern, stand: p.muenzen};
+    });
+  }
+  function bonus(m, grund) { aendern(p => { p.muenzen += m; p.verdient += m; }); if (grund) toast('🪙 +' + m + ' Münzen: ' + grund); }
+  function ereignis(p, q) {
+    if (!p.erstellt) return null;
+    const id = p.zuletztWelt || empfohleneWelten(p)[0];
+    const w = WELT[id], ws = p.welten[id];
+    if (!w || !ws) return null;
+    if (w.id === 'sport') {
+      const v = ws.v || 'fussball', z = Math.random();
+      if (v === 'volleyball') {
+        if (q >= 0.8) return '🏐 Spieltag: Dein Team gewinnt glatt ' + (z < 0.5 ? '3:0' : '3:1') + '!';
+        if (q >= 0.5) return '🏐 Spieltag: Knapper Sieg im Tiebreak, 3:2!';
+        return '🏐 Spieltag: Knappe Niederlage, 2:3. Nächstes Mal!';
+      }
+      if (q >= 0.8) return '⚽ Spieltag: Sieg! Dein Team gewinnt ' + (z < 0.5 ? '3:1' : '2:0') + '. 🎉';
+      if (q >= 0.5) return '⚽ Spieltag: Unentschieden, ' + (z < 0.5 ? '1:1' : '2:2') + '.';
+      return '⚽ Spieltag: Niederlage, 0:1. Im Training holst du das auf!';
+    }
+    const liste = q >= 0.8 ? w.gut : q >= 0.5 ? w.mittel : w.schwach;
+    return liste ? w.i + ' ' + liste[Math.floor(Math.random() * liste.length)] : null;
+  }
+  function belohnungKnoten(b) {
+    if (!b) return null;
+    const p = P();
+    return h('div', {class: 'sw-belohnung'},
+      h('div', {class: 'sw-beloh-zeile'}, h('b', null, '🪙 +' + b.muenzen + ' Münzen'), h('span', {class: 'leise klein'}, ' · jetzt ' + zahl(b.stand))),
+      b.fehlerfrei ? h('div', {class: 'klein'}, '💯 Bonus für eine fehlerfreie Runde') : null,
+      b.zusatzText ? h('div', {class: 'klein'}, b.zusatzText) : null,
+      b.faktor < 1 ? h('div', {class: 'klein leise'}, 'Diese Übung hast du heute schon oft gespielt, darum gibt es weniger Münzen. Probier einen anderen Bereich oder eine schwerere Stufe!') : null,
+      b.ereignis ? h('div', {class: 'sw-ereignis'}, b.ereignis) : null,
+      h('div', {class: 'knopfreihe'},
+        p.erstellt ? h('button', {class: 'knopf mini', type: 'button', onclick: () => weltenSeite()}, '🌍 Zu meinen Welten') : h('button', {class: 'knopf mini', type: 'button', onclick: () => profilSeite(true)}, '✨ Profil erstellen'),
+        h('button', {class: 'knopf mini', type: 'button', onclick: () => ladenSeite()}, '🛍️ Laden')));
+  }
+
+  /* ---------- Startseite ---------- */
+  function startKarte() {
+    const p = P();
+    if (!p.erstellt) return h('div', {class: 'karte sw-start sw-neu'},
+      h('div', {class: 'sw-start-text'},
+        h('b', null, '✨ Neu: Dein Profil, Münzen und eigene Welten'),
+        h('span', {class: 'klein leise'}, 'Für richtige Antworten bekommst du Münzen. Damit kaufst du Sachen für deinen Avatar und baust deine eigene Welt: Reitstall, Sportkarriere, Studio und mehr.')),
+      h('button', {class: 'knopf haupt', type: 'button', onclick: () => profilSeite(true)}, 'Profil erstellen'));
+    return h('div', {class: 'karte sw-start'},
+      h('div', {class: 'sw-start-text'},
+        h('b', null, (p.name ? 'Hallo, ' + p.name + '!' : 'Hallo!') + ' '), muenzKnoten(p),
+        h('span', {class: 'klein leise'}, 'Münzen gibt es für richtige Antworten – auf schwereren Stufen mehr.')),
+      h('div', {class: 'sw-start-knoepfe'},
+        h('button', {class: 'knopf mini haupt', type: 'button', onclick: () => weltenSeite()}, '🌍 Meine Welten'),
+        h('button', {class: 'knopf mini', type: 'button', onclick: () => ladenSeite()}, '🛍️ Laden'),
+        h('button', {class: 'knopf mini', type: 'button', onclick: () => profilSeite()}, '👤 Profil'),
+        p.rl ? h('button', {class: 'knopf mini', type: 'button', onclick: () => ranglisteSeite(p.rl)}, '🏆 Rangliste') : null));
+  }
+
+  /* ---------- Profil ---------- */
+  function profilSeite(ersteMal) {
+    const p = P();
+    const wahl = {avatar: avatarZeichen(p), interessen: p.interessen.filter(i => INT[i]), sonst: p.sonst || ''};
+    const wurzel = h('div');
+    const name = h('input', {class: 'eingabe', type: 'text', maxlength: '16', value: p.name || '', placeholder: 'z. B. Blitz, Sternchen, Kicker07', autocomplete: 'off', 'aria-label': 'Spitzname'});
+    const sonst = h('input', {class: 'eingabe', type: 'text', maxlength: '40', value: wahl.sonst, placeholder: 'Sonstiges (freiwillig)', autocomplete: 'off', 'aria-label': 'Sonstige Interessen'});
+    sonst.addEventListener('input', () => { wahl.sonst = sonst.value; });
+    const vorschau = h('div', {class: 'sw-vorschau'});
+    const avatare = h('div', {class: 'avatarwahl sw-avwahl'});
+    const chips = h('div', {class: 'sw-chips'});
+    const hinweis = h('p', {class: 'klein leise'});
+    function zeichne() {
+      fuelle(vorschau, avatar(104, Object.assign(P(), {avatar: wahl.avatar})));
+      const eigene = AUSSTATTUNG.filter(x => x.kat === 'tier' && p.besitz[x.id]).map(x => x.i);
+      fuelle(avatare, FREI.concat(eigene).map(a => h('button', {type: 'button', class: a === wahl.avatar ? 'an' : null, 'aria-label': 'Avatar ' + a,
+        onclick: () => { wahl.avatar = a; zeichne(); }}, a)));
+      fuelle(chips, INTERESSEN.map(x => {
+        const an = wahl.interessen.includes(x.id);
+        return h('button', {type: 'button', class: 'sw-chip' + (an ? ' an' : ''), 'aria-pressed': an ? 'true' : 'false', onclick: () => {
+          if (an) wahl.interessen = wahl.interessen.filter(i => i !== x.id);
+          else if (wahl.interessen.length >= MAX_INTERESSEN) { hinweis.textContent = 'Du kannst höchstens ' + MAX_INTERESSEN + ' Interessen wählen. Tippe eines an, um es abzuwählen.'; return; }
+          else wahl.interessen.push(x.id);
+          hinweis.textContent = ''; zeichne();
+        }}, x.i + ' ' + x.n);
+      }));
+    }
+    const sichern = () => {
+      const nm = nameSauber(name.value);
+      aendern(q => { q.name = nm; q.avatar = wahl.avatar; q.interessen = wahl.interessen.slice(); q.sonst = nameSauber40(wahl.sonst); if (!q.erstellt) q.erstellt = heute(); });
+      if (C.avatarGeaendert) C.avatarGeaendert(wahl.avatar);
+      toast(ersteMal ? '✨ Profil erstellt!' : '✓ Profil gespeichert');
+      if (ersteMal) { konfetti(60); weltenSeite(true); } else C.zurueck();
+    };
+    zeichne();
+    fuelle(wurzel,
+      zurueckKnopf('← Zurück', () => C.zurueck()),
+      h('div', {class: 'karte'},
+        h('h2', null, ersteMal ? '✨ Dein Profil' : '👤 Dein Profil'),
+        h('div', {class: 'sw-profilkopf'}, vorschau, h('div', null, muenzKnoten(p), h('p', {class: 'klein leise'}, 'Lernpunkte: ' + zahl(p.lern) + (p.verdient ? ' · insgesamt verdient: 🪙 ' + zahl(p.verdient) : '')))),
+        h('h3', null, 'Spitzname'),
+        name,
+        h('p', {class: 'klein leise'}, 'Nimm bitte nicht deinen echten Namen. Der Spitzname kann in der Klassenrangliste stehen, wenn du deine Ergebnisse abgibst.'),
+        h('h3', null, 'Dein Avatar'),
+        avatare,
+        h('p', {class: 'klein leise'}, 'Weitere Avatare, Kappen, Brillen und mehr gibt es im Laden.'),
+        h('h3', null, 'Deine Interessen (bis zu ' + MAX_INTERESSEN + ')'),
+        chips, hinweis, sonst,
+        h('p', {class: 'klein leise'}, 'Passend zu deinen Interessen schlagen wir dir Welten vor.'),
+        h('div', {class: 'knopfreihe'},
+          h('button', {class: 'knopf haupt', type: 'button', onclick: sichern}, ersteMal ? 'Fertig – zu meinen Welten 🌍' : 'Speichern'),
+          !ersteMal ? h('button', {class: 'knopf', type: 'button', onclick: () => ladenSeite()}, '🛍️ Zum Laden') : null)),
+      ersteMal ? null : standKarte(),
+      ersteMal ? null : h('div', {class: 'knopfreihe'}, h('button', {class: 'knopf mini', type: 'button', onclick: () => {
+        if (!confirm('Profil, Münzen, Laden-Sachen und alle Welten auf diesem Gerät löschen? Das kann man nicht rückgängig machen.')) return;
+        try { localStorage.removeItem(PKEY); } catch (e) { /* kein Speicher */ }
+        toast('Profil gelöscht'); C.zurueck(); }}, '🗑️ Profil löschen')),
+      h('p', {class: 'klein leise'}, '🔒 Profil, Münzen und Welten bleiben nur in diesem Browser auf diesem Gerät. Es wird nichts verschickt.'));
+    zeige(wurzel);
+  }
+  function nameSauber40(s) { return String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40); }
+
+  /* Gekauften Avatar anlegen (zeichen) oder ablegen (null): der vorige freie Avatar kommt zurück */
+  function tierWechseln(q, zeichen) {
+    const aktuell = q.avatar || avatarZeichen(q);
+    const istGekauft = AUSSTATTUNG.some(x => x.kat === 'tier' && x.i === aktuell);
+    if (zeichen) { if (!istGekauft) q.avVorher = aktuell; q.avatar = zeichen; }
+    else q.avatar = q.avVorher || FREI[0];
+  }
+
+  /* ---------- Laden für den Avatar ---------- */
+  function ladenSeite(kat) {
+    kat = kat || 'kopf';
+    const wurzel = h('div');
+    function zeichne() {
+      const p = P();
+      const meine = new Set(p.interessen);
+      const liste = AUSSTATTUNG.filter(x => x.kat === kat).slice().sort((a, b) => (b.t.some(t => meine.has(t)) - a.t.some(t => meine.has(t))) || a.p - b.p);
+      const karten = liste.map(x => {
+        const hat = !!p.besitz[x.id];
+        const an = x.kat === 'tier' ? p.avatar === x.i : p.an[x.kat] === x.id;
+        const passt = x.t.some(t => meine.has(t));
+        const knopf = hat
+          ? h('button', {class: 'knopf mini' + (an ? '' : ' haupt'), type: 'button', onclick: () => {
+              aendern(q => { if (x.kat === 'tier') tierWechseln(q, an ? null : x.i); else if (an) delete q.an[x.kat]; else q.an[x.kat] = x.id; });
+              if (x.kat === 'tier' && C.avatarGeaendert) C.avatarGeaendert(avatarZeichen());
+              zeichne(); }}, an ? '✓ Angelegt' : 'Anlegen')
+          : h('button', {class: 'knopf mini haupt', type: 'button', disabled: p.muenzen < x.p, onclick: () => {
+              const ok = aendern(q => { if (q.muenzen < x.p || q.besitz[x.id]) return false; q.muenzen -= x.p; q.besitz[x.id] = 1;
+                if (x.kat === 'tier') tierWechseln(q, x.i); else q.an[x.kat] = x.id; return true; });
+              if (ok) { ton('level'); konfetti(30); toast('🛍️ ' + x.n + ' gekauft und angelegt!'); if (x.kat === 'tier' && C.avatarGeaendert) C.avatarGeaendert(x.i); }
+              zeichne(); }}, '🪙 ' + x.p);
+        return h('div', {class: 'sw-ware' + (an ? ' an' : '')},
+          passt && !hat ? h('span', {class: 'sw-passt'}, 'passt zu dir') : null,
+          avatar(64, p, x.kat === 'tier' ? {tier: x.id} : {[x.kat]: x.id}),
+          h('div', {class: 'sw-ware-name'}, x.n),
+          knopf,
+          !hat && p.muenzen < x.p ? h('div', {class: 'klein leise'}, 'noch ' + (x.p - p.muenzen)) : null);
+      });
+      fuelle(wurzel,
+        zurueckKnopf('← Zurück', () => C.zurueck()),
+        h('div', {class: 'karte'},
+          h('div', {class: 'sw-kopfzeile'}, h('h2', null, '🛍️ Laden'), muenzKnoten(p)),
+          h('div', {class: 'sw-profilkopf'}, avatar(96, p), h('p', {class: 'klein leise'}, 'Gekaufte Sachen bleiben dir. Tippe auf „Anlegen“, um zu wechseln, oder auf „✓ Angelegt“, um etwas abzulegen.')),
+          h('nav', {class: 'reiter'}, KATEGORIEN.map(([id, t]) => h('button', {class: 'reiter-k' + (id === kat ? ' an' : ''), type: 'button', onclick: () => { kat = id; zeichne(); }}, t))),
+          h('div', {class: 'sw-waren'}, karten),
+          h('div', {class: 'knopfreihe'}, h('button', {class: 'knopf', type: 'button', onclick: () => weltenSeite()}, '🌍 Zu meinen Welten'))));
+    }
+    zeichne();
+    zeige(wurzel);
+  }
+
+  /* ---------- Welten ---------- */
+  function weltStand(p, id) { return p.welten[id] || null; }
+  function stufeVon(p, id) { const s = weltStand(p, id); return s ? s.s : 0; }
+  function feldGroesse(stufe) { return {sp: Math.min(4 + stufe, 9), ze: Math.min(3 + Math.floor(stufe / 2), 7)}; }
+  function teilIcon(w, t, ws) { if (w.id === 'sport' && t.id === 'ball' && ws && ws.v === 'volleyball') return '🏐'; return t.i; }
+  function weltName(w, ws) { if (w.id === 'sport' && ws && ws.v) return w.varianten[ws.v][0] + 'karriere'; return w.n; }
+
+  function weltenSeite(ersteMal) {
+    const p = P();
+    const empf = empfohleneWelten(p);
+    const reihe = empf.concat(WELTEN.map(w => w.id).filter(id => !empf.includes(id)));
+    const karte = id => {
+      const w = WELT[id], ws = weltStand(p, id);
+      return h('button', {class: 'sw-weltkachel' + (empf.includes(id) ? ' empf' : ''), type: 'button', onclick: () => weltSeite(id)},
+        h('span', {class: 'sw-weltkachel-ic'}, w.id === 'sport' && ws && ws.v ? w.varianten[ws.v][1] : w.i),
+        h('span', null, h('b', null, weltName(w, ws)), h('br'),
+          h('span', {class: 'klein leise'}, ws ? 'Stufe ' + (ws.s + 1) + ': ' + w.stufen[ws.s] : 'noch nicht begonnen')),
+        empf.includes(id) ? h('span', {class: 'sw-passt'}, 'passt zu dir') : null);
+    };
+    zeige(
+      zurueckKnopf('← Zur Startseite', () => C.zurueck()),
+      h('div', {class: 'karte'},
+        h('div', {class: 'sw-kopfzeile'}, h('h2', null, '🌍 Deine Welten'), muenzKnoten(p)),
+        ersteMal ? h('div', {class: 'rueck gut'}, h('p', {class: 'rueck-titel'}, 'Willkommen! 🎉'),
+          h('p', null, 'Hier sind Welten, die zu deinen Interessen passen. Öffne eine, kauf die ersten Teile und richte sie ein. Neue Münzen bekommst du für richtige Antworten.')) : null,
+        h('p', {class: 'klein leise'}, 'In jeder Welt steigst du Stufe um Stufe auf. Dafür brauchst du Münzen und Lernpunkte (1 Lernpunkt pro richtiger Antwort). Mit jeder Stufe gibt es neue Teile und mehr Platz.'),
+        h('div', {class: 'sw-weltkacheln'}, reihe.map(karte)),
+        h('div', {class: 'knopfreihe'},
+          h('button', {class: 'knopf', type: 'button', onclick: () => ladenSeite()}, '🛍️ Laden für den Avatar'),
+          h('button', {class: 'knopf', type: 'button', onclick: () => profilSeite()}, '👤 Profil'))));
+  }
+
+  function weltSeite(id) {
+    const w = WELT[id];
+    if (!w) { weltenSeite(); return; }
+    aendern(p => { p.zuletztWelt = id; if (!p.welten[id]) p.welten[id] = {s: 0, inv: {}, feld: {}, v: null}; });
+    const wurzel = h('div');
+    let sel = null;
+    function zeichne() {
+      const p = P(), ws = p.welten[id];
+      if (w.varianten && !ws.v) {
+        fuelle(wurzel, zurueckKnopf('← Welten', () => weltenSeite()),
+          h('div', {class: 'karte'}, h('h2', null, w.i + ' ' + w.n), h('p', null, 'Welche Sportart willst du spielen?'),
+            h('div', {class: 'knopfreihe'}, Object.entries(w.varianten).map(([v, [n, i]]) =>
+              h('button', {class: 'knopf haupt', type: 'button', onclick: () => { aendern(q => { q.welten[id].v = v; }); zeichne(); }}, i + ' ' + n))),
+            h('p', {class: 'klein leise'}, 'Du kannst das später nicht mehr ändern.')));
+        return;
+      }
+      const g = feldGroesse(ws.s);
+      const zellen = [];
+      for (let y = 0; y < g.ze; y++) for (let x = 0; x < g.sp; x++) {
+        const key = x + ',' + y, tid = ws.feld[key], t = tid ? w.teile.find(z => z.id === tid) : null;
+        zellen.push(h('button', {class: 'sw-zelle' + (t ? ' voll' : '') + (sel && !t ? ' frei' : ''), type: 'button', 'aria-label': t ? t.n + ' (antippen zum Wegräumen)' : 'Leeres Feld',
+          onclick: () => {
+            if (t) { aendern(q => { const s = q.welten[id]; delete s.feld[key]; s.inv[tid] = (s.inv[tid] || 0) + 1; }); zeichne(); return; }
+            if (!sel) { toast('Wähle zuerst unten im Lager ein Teil aus.'); return; }
+            const rest = aendern(q => { const s = q.welten[id]; if (!s.inv[sel]) return 0; s.inv[sel]--; s.feld[key] = sel; if (!s.inv[sel]) delete s.inv[sel]; return s.inv[sel] || 0; });
+            if (!rest) sel = null;
+            zeichne();
+          }}, t ? teilIcon(w, t, ws) : ''));
+      }
+      const lager = Object.entries(ws.inv).filter(([, n]) => n > 0).map(([tid, n]) => {
+        const t = w.teile.find(z => z.id === tid);
+        if (!t) return null;
+        return h('button', {class: 'sw-lagerteil' + (sel === tid ? ' an' : ''), type: 'button', onclick: () => { sel = sel === tid ? null : tid; zeichne(); }},
+          h('span', {class: 'sw-lager-ic'}, teilIcon(w, t, ws)), t.n, h('span', {class: 'sw-anz'}, '×' + n));
+      });
+      const naechste = ws.s + 1 < w.stufen.length ? ws.s + 1 : null;
+      const kosten = naechste != null ? KOSTEN[naechste] : 0, lern = naechste != null ? LERN[naechste] : 0;
+      const kann = naechste != null && p.muenzen >= kosten && p.lern >= lern;
+      const balken = (hat, soll) => h('div', {class: 'xp dunkel'}, h('div', {style: 'width:' + Math.min(100, Math.round(100 * hat / Math.max(1, soll))) + '%'}));
+      const karriere = naechste == null
+        ? h('div', {class: 'rueck gut'}, h('p', {class: 'rueck-titel'}, '👑 Höchste Stufe erreicht!'), h('p', null, 'Du bist ganz oben angekommen. Richte deine Welt weiter ein oder starte eine zweite Welt.'))
+        : h('div', {class: 'sw-karriere'},
+          h('b', null, '⬆️ Nächste Stufe: ' + w.stufen[naechste]),
+          h('div', {class: 'klein'}, '🪙 Münzen: ' + zahl(Math.min(p.muenzen, kosten)) + ' von ' + zahl(kosten)), balken(p.muenzen, kosten),
+          h('div', {class: 'klein'}, '📘 Lernpunkte: ' + zahl(Math.min(p.lern, lern)) + ' von ' + zahl(lern)), balken(p.lern, lern),
+          h('button', {class: 'knopf' + (kann ? ' haupt' : ''), type: 'button', disabled: !kann, onclick: () => {
+            const ok = aendern(q => { const s = q.welten[id]; if (s.s !== ws.s || q.muenzen < kosten || q.lern < lern) return false; q.muenzen -= kosten; s.s = naechste; return true; });
+            if (ok) { konfetti(90); ton('sieg'); toast('🎉 Aufgestiegen: ' + w.stufen[naechste] + '!'); }
+            zeichne(); }}, kann ? 'Aufsteigen für 🪙 ' + kosten : 'Noch nicht genug'),
+          !kann ? h('p', {class: 'klein leise'}, p.lern < lern ? 'Lernpunkte bekommst du für richtige Antworten in den Übungen.' : 'Sammle noch Münzen mit richtigen Antworten.') : null);
+      const waren = w.teile.map(t => {
+        const offen = t.ab <= ws.s;
+        return h('div', {class: 'sw-teil' + (offen ? '' : ' zu')},
+          h('span', {class: 'sw-teil-ic'}, offen ? teilIcon(w, t, ws) : '🔒'),
+          h('span', {class: 'sw-teil-name'}, t.n, h('br'), h('span', {class: 'klein leise'}, offen ? '🪙 ' + t.p : 'ab Stufe ' + (t.ab + 1) + ': ' + w.stufen[t.ab])),
+          offen ? h('button', {class: 'knopf mini haupt', type: 'button', disabled: p.muenzen < t.p, onclick: () => {
+            const ok = aendern(q => { if (q.muenzen < t.p) return false; q.muenzen -= t.p; const s = q.welten[id]; s.inv[t.id] = (s.inv[t.id] || 0) + 1; return true; });
+            if (ok) { ton('gut'); sel = t.id; toast('✓ ' + t.n + ' gekauft – tippe jetzt auf ein freies Feld.'); }
+            zeichne(); }}, 'Kaufen') : null);
+      });
+      const platz = Object.keys(ws.feld).length, alle = g.sp * g.ze;
+      fuelle(wurzel,
+        zurueckKnopf('← Welten', () => weltenSeite()),
+        h('div', {class: 'karte sw-welt welt-' + id},
+          h('div', {class: 'sw-kopfzeile'}, h('h2', null, (w.id === 'sport' ? w.varianten[ws.v][1] : w.i) + ' ' + weltName(w, ws)), muenzKnoten(p)),
+          h('div', {class: 'sw-stufe'}, 'Stufe ' + (ws.s + 1) + ' von ' + w.stufen.length + ': ', h('b', null, w.stufen[ws.s])),
+          h('div', {class: 'sw-feld', style: 'grid-template-columns:repeat(' + g.sp + ',1fr)'}, zellen),
+          h('p', {class: 'klein leise'}, sel ? '👉 Tippe auf ein freies Feld, um es hinzustellen.' : platz ? 'Tippe auf ein Teil im Feld, um es zurück ins Lager zu legen. (' + platz + ' von ' + alle + ' Feldern belegt)' : w.text),
+          h('h3', null, '📦 Lager'),
+          lager.filter(Boolean).length ? h('div', {class: 'sw-lager'}, lager) : h('p', {class: 'klein leise'}, 'Noch leer. Kauf unten Teile für deine Welt.')),
+        h('div', {class: 'karte'}, h('h3', {style: 'margin-top:0'}, '🏅 Karriere'), karriere),
+        h('div', {class: 'karte'}, h('h3', {style: 'margin-top:0'}, '🛒 Teile kaufen'), h('div', {class: 'sw-teile'}, waren)));
+    }
+    zeichne();
+    zeige(wurzel);
+  }
+
+  /* ---------- Spielstand sichern und laden ---------- */
+  function standKarte() {
+    const laden = h('input', {type: 'file', accept: '.json,application/json', hidden: true});
+    laden.addEventListener('change', async () => {
+      try {
+        const d = JSON.parse(await laden.files[0].text());
+        if (!d || d.art !== 'spielstand' || !d.p) throw new Error('Format');
+        if (d.h !== fnv(SALZ_STAND + JSON.stringify([d.app, d.f || null, d.p]))) { alert('Diese Datei wurde verändert oder ist beschädigt. Sie kann nicht geladen werden.'); return; }
+        if (!confirm('Spielstand vom ' + (d.datum || '?') + ' laden? Dein jetziger Stand auf diesem Gerät wird dabei ersetzt.')) return;
+        speichern(Object.assign(neu(), d.p));
+        if (d.app === C.app && d.f && C.standSetzen) C.standSetzen(d.f);
+        toast('✓ Spielstand geladen'); C.zurueck();
+      } catch (e) { alert('Diese Datei ist kein Spielstand.'); }
+    });
+    const sichern = () => {
+      const f = C.stand ? C.stand() : null, p = P();
+      const d = {art: 'spielstand', app: C.app, v: 1, datum: datumLang(new Date()), f, p};
+      d.h = fnv(SALZ_STAND + JSON.stringify([d.app, d.f || null, d.p]));
+      const blob = new Blob([JSON.stringify(d)], {type: 'application/json'});
+      if (C.herunterladen) C.herunterladen(blob, C.appName + '_Spielstand_' + new Date().toISOString().slice(0, 10) + '.json');
+    };
+    return h('div', {class: 'karte'},
+      h('h3', {style: 'margin-top:0'}, '💾 Spielstand sichern'),
+      h('p', {class: 'klein leise'}, 'Dein Spielstand liegt nur in diesem Browser. Löschst du den Verlauf oder wechselst du das Handy, ist er weg. Sichere ihn darum ab und zu als Datei – damit kannst du ihn auch auf ein neues Gerät mitnehmen.'),
+      h('div', {class: 'knopfreihe'},
+        h('button', {class: 'knopf mini', type: 'button', onclick: sichern}, '💾 Als Datei sichern'),
+        h('button', {class: 'knopf mini', type: 'button', onclick: () => laden.click()}, '📂 Spielstand laden'), laden));
+  }
+
+  /* ---------- Abgabe: Spitzname und Avatar mitschicken ---------- */
+  function abgabeFelder() {
+    const p = P();
+    if (!p.erstellt) return {};
+    const o = {av: avatarZeichen(p)};
+    if (p.name) o.sp = p.name;
+    return o;
+  }
+  /* Lehrkraft: Spitzname und Avatar aus einer Abgabe übernehmen (d.profil[code] = {n, av, t}) */
+  function profilAusAbgabe(d, a) {
+    if (!a || (!a.sp && !a.av)) return;
+    d.profil = d.profil || {};
+    const alt = d.profil[a.c];
+    if (alt && alt.t > (a.s || 0)) return;
+    const av = typeof a.av === 'string' && [...a.av].length <= 4 ? a.av : '🙂';
+    d.profil[a.c] = {n: nameSauber(a.sp), av, t: a.s || 0};
+  }
+
+  /* ---------- Klassenrangliste ---------- */
+  function rlHash(code) { return b32(fnv(SALZ_RL + code), 3); }
+  async function packen(prefix, obj) {
+    const json = JSON.stringify(obj);
+    let art = 'j', bytes = new TextEncoder().encode(json);
+    if (typeof CompressionStream === 'function') {
+      try { const st = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw')); bytes = new Uint8Array(await new Response(st).arrayBuffer()); art = 'z'; }
+      catch (e) { art = 'j'; bytes = new TextEncoder().encode(json); }
+    }
+    let bin = ''; bytes.forEach(b => { bin += String.fromCharCode(b); });
+    const b64 = btoa(bin).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+    return prefix + '.' + art + '.' + b64 + '.' + b32(fnv(SALZ_RL + art + b64), 4);
+  }
+  async function entpacken(text) {
+    const m = String(text || '').replace(/\s+/g, '').match(/RL1\.([zj])\.([A-Za-z0-9_-]+)\.([0-9A-Z]{4})/);
+    if (!m) return null;
+    if (b32(fnv(SALZ_RL + m[1] + m[2]), 4) !== m[3]) return null;
+    try {
+      const b64 = m[2].replace(/-/g, '+').replace(/_/g, '/');
+      let bytes = Uint8Array.from(atob(b64 + '==='.slice((b64.length + 3) % 4)), c => c.charCodeAt(0));
+      if (m[1] === 'z') { const st = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')); bytes = new Uint8Array(await new Response(st).arrayBuffer()); }
+      const d = JSON.parse(new TextDecoder().decode(bytes));
+      if (d.v !== 1 || !Array.isArray(d.e)) return null;
+      d.text = m[0];
+      return d;
+    } catch (e) { return null; }
+  }
+  const WERTUNG = {punkte: ['Punkte', 'Punkte'], richtig: ['Richtige Antworten', 'richtig'], runden: ['Fleiß (Runden)', 'Runden'], fehler: ['Fehler ausgebessert', 'ausgebessert']};
+  function minuten(d) { return Math.floor((d.getTime() - EPOCH) / 60000); }
+  function wochenBeginn() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; }
+  function rangPlaetze(liste) { let platz = 0; return liste.map((x, i) => { if (i === 0 || x.wert !== liste[i - 1].wert) platz = i + 1; return Object.assign(x, {platz}); }); }
+  function medaille(pl) { return pl === 1 ? '🥇' : pl === 2 ? '🥈' : pl === 3 ? '🥉' : pl + '.'; }
+
+  /* Lehrkraft: opt = {laden(), speichern(d)} – Daten wie in der Wortarena-Lehrkraftseite (klassen, runden, profil) */
+  function ranglisteLehrkraft(box, opt, zustand) {
+    zustand = Object.assign({klasse: null, zeit: 'woche', ab: '', wertung: 'punkte', spiel: 'beide', top: '10', titel: ''}, zustand || {});
+    const d = opt.laden();
+    d.profil = d.profil || {}; d.rlAus = d.rlAus || {};
+    if (!d.klassen.length) { fuelle(box, h('p', {class: 'leise'}, 'Lege zuerst unter „Klassen & Codes“ eine Klasse an und lies Abgaben ein.')); return; }
+    const sel = (werte, wert, label) => { const s = h('select', {class: 'eingabe', 'aria-label': label}, werte.map(([v, t]) => h('option', {value: v}, t))); s.value = wert; return s; };
+    const klasse = sel(d.klassen.map(k => [k.id, k.name]), zustand.klasse || d.klassen[0].id, 'Klasse');
+    const zeit = sel([['woche', 'Diese Woche (ab Montag)'], ['7', 'Letzte 7 Tage'], ['30', 'Letzte 30 Tage'], ['alle', 'Gesamter Zeitraum'], ['ab', 'Ab Datum …']], zustand.zeit, 'Zeitraum');
+    const ab = h('input', {class: 'eingabe', type: 'date', hidden: zustand.zeit !== 'ab', value: zustand.ab, 'aria-label': 'Ab Datum'});
+    const wertung = sel(Object.entries(WERTUNG).map(([v, [t]]) => [v, 'Wertung: ' + t]), zustand.wertung, 'Wertung');
+    const spiel = sel([['beide', 'Wortarena und Federleicht'], ['W', 'nur Wortarena'], ['F', 'nur Federleicht']], zustand.spiel, 'Spiel');
+    const top = sel([['3', 'Schüler sehen: Top 3 + eigenen Platz'], ['5', 'Schüler sehen: Top 5 + eigenen Platz'], ['10', 'Schüler sehen: Top 10 + eigenen Platz'], ['alle', 'Schüler sehen: alle Plätze']], zustand.top, 'Was die Schüler sehen');
+    const jetzt = () => ({klasse: klasse.value, zeit: zeit.value, ab: ab.value, wertung: wertung.value, spiel: spiel.value, top: top.value, titel: titel.value});
+    const neu = () => ranglisteLehrkraft(box, opt, jetzt());
+    [klasse, zeit, ab, wertung, spiel, top].forEach(x => x.addEventListener('change', neu));
+    const k = d.klassen.find(x => x.id === klasse.value) || d.klassen[0];
+    let von = null;
+    if (zeit.value === 'woche') von = wochenBeginn();
+    else if (zeit.value === '7' || zeit.value === '30') von = new Date(Date.now() - Number(zeit.value) * 86400000);
+    else if (zeit.value === 'ab' && ab.value) von = new Date(ab.value + 'T00:00');
+    const grenze = von ? minuten(von) : -Infinity;
+    const zeitText = von ? datumKurz(von) + ' bis ' + datumLang(new Date()) : 'gesamter Zeitraum';
+    const titel = h('input', {class: 'eingabe', type: 'text', maxlength: '60', value: zustand.titel || ('Klassenrangliste ' + (zeit.value === 'woche' ? 'dieser Woche' : '')).trim(), 'aria-label': 'Überschrift für die Schüler'});
+    const zeilen = k.schueler.map(s => {
+      const rs = (d.runden[s.code] || []).filter(r => r.t >= grenze && (spiel.value === 'beide' || r.a === spiel.value));
+      const wert = wertung.value === 'punkte' ? rs.reduce((a, r) => a + (r.p || 0), 0)
+        : wertung.value === 'richtig' ? rs.reduce((a, r) => a + (r.r || 0), 0)
+        : wertung.value === 'runden' ? rs.length
+        : rs.filter(r => r.art === 'h' || r.art === 'w').reduce((a, r) => a + (r.r || 0), 0);
+      const pr = d.profil[s.code] || {};
+      return {s, rs: rs.length, wert, n: d.rlAus[s.code] ? '' : (pr.n || ''), av: pr.av || '🙂', versteckt: !!d.rlAus[s.code], hatName: !!pr.n};
+    }).filter(z => z.rs > 0 && (wertung.value !== 'fehler' || z.wert > 0)).sort((a, b) => b.wert - a.wert);
+    rangPlaetze(zeilen);
+    const einheit = WERTUNG[wertung.value][1];
+    const tabelle = h('table', {class: 'lk-tabelle'},
+      h('thead', null, h('tr', null, ['Platz', 'Name', 'In der Rangliste', WERTUNG[wertung.value][0], ''].map(t => h('th', null, t)))),
+      h('tbody', null, zeilen.map(z => h('tr', null,
+        h('td', null, medaille(z.platz)), h('td', null, z.s.name),
+        h('td', null, z.av + ' ' + (z.n || (z.versteckt ? '(ausgeblendet)' : '(ohne Spitzname)'))),
+        h('td', null, zahl(z.wert)),
+        h('td', null, z.hatName ? h('button', {class: 'knopf mini', type: 'button', title: z.versteckt ? 'Spitzname wieder zeigen' : 'Spitzname ausblenden (z. B. wenn er unpassend ist)', onclick: () => {
+          const dd = opt.laden(); dd.rlAus = dd.rlAus || {}; if (dd.rlAus[z.s.code]) delete dd.rlAus[z.s.code]; else dd.rlAus[z.s.code] = true; opt.speichern(dd); neu();
+        }}, z.versteckt ? '👁️ zeigen' : '🙈 ausblenden') : null)))));
+    const n = top.value === 'alle' ? Infinity : Number(top.value);
+    const teamsText = () => [
+      '🏆 ' + (titel.value.trim() || 'Klassenrangliste') + ' (' + zeitText + ', ' + WERTUNG[wertung.value][0] + ')',
+      ...zeilen.filter(z => z.platz <= n).map(z => medaille(z.platz) + ' ' + z.av + ' ' + (z.n || 'ohne Spitzname') + ' – ' + zahl(z.wert) + ' ' + einheit),
+      zeilen.some(z => z.platz > n) ? '…' : null
+    ].filter(Boolean).join('\n');
+    const linkErstellen = async () => {
+      const obj = {v: 1, ti: titel.value.trim() || 'Klassenrangliste', zt: zeitText, w: wertung.value, top: n === Infinity ? 0 : n, d: datumLang(new Date()),
+        e: zeilen.map(z => z.platz <= n ? [z.platz, z.n, z.av, z.wert, rlHash(z.s.code)] : [z.platz, '', '', z.wert, rlHash(z.s.code)])};
+      return (C.adresse || '') + '#rl=' + await packen('RL1', obj);
+    };
+    const kText = h('button', {class: 'knopf mini haupt', type: 'button'}, '📋 Text für Teams kopieren');
+    kText.addEventListener('click', async () => { kopieren(teamsText() + '\n\nDeinen eigenen Platz siehst du hier: ' + await linkErstellen(), kText); });
+    const kLink = h('button', {class: 'knopf mini', type: 'button'}, '🔗 Nur den Link kopieren');
+    kLink.addEventListener('click', async () => { kopieren(await linkErstellen(), kLink); });
+    const vorschau = h('div', {class: 'sw-rl-vorschau'}, teamsText());
+    fuelle(box,
+      h('p', {class: 'leise klein'}, 'Die Rangliste entsteht aus den eingelesenen Abgaben. Wer im Zeitraum keine Runde abgegeben hat, steht nicht drin. Die Schüler sehen nur Spitznamen und Avatare, nie die echten Namen.'),
+      h('div', {class: 'lk-filter'}, klasse, zeit, ab, wertung, spiel, top),
+      zeilen.length ? [
+        h('div', {class: 'lk-scroll'}, tabelle),
+        h('h3', null, 'Für die Schüler'),
+        h('label', {class: 'klein leise'}, 'Überschrift'), titel,
+        h('p', {class: 'klein leise'}, 'So sieht der Text für Teams aus. Dazu kommt ein Link: Wer ihn öffnet, sieht die Liste und – mit eingegebenem Code – den eigenen Platz hervorgehoben.'),
+        vorschau,
+        h('div', {class: 'knopfreihe'}, kText, kLink),
+        h('p', {class: 'klein leise'}, '🙈 Ist ein Spitzname unpassend, blende ihn aus: Dann steht dort „ohne Spitzname“. Die Liste bleibt ein Stand von jetzt – für eine neue Woche einfach Abgaben einlesen und neu kopieren.')
+      ] : h('p', {class: 'leise'}, 'Im gewählten Zeitraum gibt es noch keine Abgaben aus dieser Klasse.'));
+  }
+
+  async function ranglisteSeite(text, ausLink) {
+    const d = await entpacken(text);
+    if (!d) {
+      zeige(zurueckKnopf('← Zurück', () => C.zurueck()), h('div', {class: 'karte'}, h('h2', null, '🏆 Rangliste'),
+        h('div', {class: 'rueck schlecht'}, h('p', {class: 'rueck-titel'}, 'Diese Rangliste kann nicht gelesen werden'), h('p', null, 'Der Link ist unvollständig oder verändert. Bitte deine Lehrkraft um den Link.'))));
+      return;
+    }
+    aendern(p => { p.rl = d.text; });
+    const code = C.code ? C.code() : null, ich = code ? rlHash(code) : null;
+    const einheit = (WERTUNG[d.w] || ['', 'Punkte'])[1];
+    const meine = ich ? d.e.find(e => e[4] === ich) : null;
+    const zeile = (e, du) => h('li', {class: du ? 'du' : null},
+      h('span', {class: 'med'}, medaille(e[0])),
+      h('span', {class: 'sw-rl-av'}, du ? avatar(38) : e[2] || '🙂'),
+      h('span', {class: 'sw-rl-name'}, du ? 'Du' + (e[1] || P().name ? ' (' + (e[1] || P().name) + ')' : '') : e[1] || 'ohne Spitzname'),
+      h('span', {class: 'pk'}, zahl(e[3]) + ' ' + einheit));
+    const sichtbar = d.e.filter(e => e[1] || e[2]);
+    const p = P();
+    zeige(
+      zurueckKnopf('← Zur Startseite', () => C.zurueck()),
+      h('div', {class: 'karte ergebnis'},
+        h('div', {class: 'feier'}, '🏆'),
+        h('h2', null, d.ti),
+        h('p', {class: 'leise klein'}, d.zt + ' · ' + (WERTUNG[d.w] || [''])[0] + ' · Stand ' + d.d),
+        meine ? h('div', {class: 'rueck gut'}, h('p', {class: 'rueck-titel'}, 'Du bist auf Platz ' + meine[0] + '! ' + (meine[0] <= 3 ? '🎉' : '💪')),
+          h('p', null, zahl(meine[3]) + ' ' + einheit + ' · ' + d.e.length + ' in der Rangliste')) :
+          h('p', {class: 'klein leise'}, code ? 'Du stehst in dieser Rangliste nicht. Gib deine Runden mit „📤 Abgeben“ ab, dann bist du beim nächsten Mal dabei.' : 'Gib deinen Code von deiner Lehrkraft ein, dann siehst du hier deinen eigenen Platz.'),
+        h('ol', {class: 'podest sw-rl'}, sichtbar.map(e => zeile(e, meine && e === meine)),
+          meine && !sichtbar.includes(meine) ? [h('li', {class: 'sw-rl-luecke'}, '…'), zeile(meine, true)] : null),
+        d.top && d.e.length > sichtbar.length ? h('p', {class: 'klein leise'}, 'Gezeigt werden die ersten ' + d.top + ' Plätze' + (meine && !sichtbar.includes(meine) ? ' und dein eigener.' : '.')) : null,
+        p.erstellt && !p.name ? h('p', {class: 'klein'}, 'Tipp: Gib dir im Profil einen Spitznamen, dann steht er beim nächsten Mal in der Rangliste.') : null,
+        h('div', {class: 'knopfreihe'}, h('button', {class: 'knopf haupt', type: 'button', onclick: () => C.zurueck()}, 'Weiter üben 💪'))));
+    if (meine && meine[0] <= 3) konfetti(70);
+  }
+  function ranglisteAusAdresse() {
+    const m = (location.hash || '').match(/^#rl=(.+)$/);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+
+  const CSS = `
+.sw-av{position:relative;display:inline-grid;place-items:center;width:var(--g);height:var(--g);border-radius:50%;border:3px solid rgba(255,255,255,.75);flex:none;vertical-align:middle;overflow:visible}
+.sw-av>span{position:absolute;line-height:1;pointer-events:none}
+.sw-av-tier{font-size:calc(var(--g)*.56)}
+.sw-av-kopf{font-size:calc(var(--g)*.42);top:calc(var(--g)*-.2);left:50%;transform:translateX(-50%) rotate(-8deg)}
+.sw-av-brille{font-size:calc(var(--g)*.36);top:34%;left:50%;transform:translateX(-50%)}
+.sw-av-hand{font-size:calc(var(--g)*.34);right:calc(var(--g)*-.1);bottom:calc(var(--g)*-.06)}
+.avatar.sw-hat{background:none;border:0;width:auto;height:auto;padding:6px 6px 0}
+.sw-muenzen{display:inline-block;background:linear-gradient(135deg,#fde68a,#f59e0b);color:#422006;font-weight:900;border-radius:99px;padding:3px 12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw-start{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px}
+.sw-start-text{display:flex;flex-direction:column;gap:4px;flex:1 1 240px;min-width:0}
+.sw-start-text .sw-muenzen{align-self:flex-start}
+.sw-start-knoepfe{display:flex;gap:8px;flex-wrap:wrap}
+.sw-neu{border:2px dashed var(--haupt)}
+.sw-kopfzeile{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.sw-profilkopf{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:14px 0 4px}
+.sw-vorschau{padding:12px 6px 0}
+.sw-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.sw-chip{border:2px solid var(--rand);background:var(--karte2);border-radius:99px;padding:7px 13px;font-weight:700;cursor:pointer;font-size:.95rem}
+.sw-chip.an{border-color:transparent;background:linear-gradient(135deg,var(--haupt),var(--haupt2));color:#fff}
+.sw-waren{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.sw-ware{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:var(--karte2);border:2px solid var(--rand);border-radius:16px;padding:22px 8px 10px}
+.sw-ware.an{border-color:var(--haupt);background:var(--flaeche)}
+.sw-ware-name{font-weight:800;font-size:.92rem;line-height:1.2}
+.sw-ware .knopf{width:100%}
+.sw-passt{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#10b981,#84cc16);color:#fff;font-size:.66rem;font-weight:900;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.sw-weltkacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:12px 0}
+.sw-weltkachel{position:relative;display:flex;align-items:center;gap:12px;text-align:left;border:2px solid var(--rand);border-bottom-width:4px;background:var(--karte2);border-radius:18px;padding:14px 12px;cursor:pointer;min-height:76px}
+.sw-weltkachel.empf{border-color:var(--haupt)}
+.sw-weltkachel:hover{transform:translateY(-2px)}
+.sw-weltkachel-ic{font-size:2.1rem;width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:var(--flaeche);flex:none}
+.sw-weltkachel .sw-passt{left:auto;right:12px;transform:none}
+.sw-stufe{background:var(--flaeche);border-radius:12px;padding:6px 12px;margin:4px 0 12px;display:inline-block}
+.sw-feld{display:grid;gap:4px;padding:8px;border-radius:18px;background:linear-gradient(160deg,#bbf7d0,#86efac);max-width:560px}
+.welt-sport .sw-feld{background:repeating-linear-gradient(90deg,#22c55e 0 34px,#16a34a 34px 68px)}
+.welt-creator .sw-feld{background:linear-gradient(160deg,#312e81,#7c3aed)}
+.welt-atelier .sw-feld{background:linear-gradient(160deg,#fce7f3,#fbcfe8)}
+.welt-buch .sw-feld{background:linear-gradient(160deg,#fef3c7,#fde68a)}
+.welt-gaming .sw-feld{background:linear-gradient(160deg,#0f172a,#1e1b4b)}
+.welt-restaurant .sw-feld{background:repeating-conic-gradient(#fff 0 25%,#fecaca 0 50%) 0 0/40px 40px}
+.welt-haus .sw-feld{background:linear-gradient(160deg,#e0f2fe,#fef9c3)}
+.welt-feuerwehr .sw-feld{background:linear-gradient(160deg,#fee2e2,#fecaca)}
+.sw-zelle{aspect-ratio:1;border:0;border-radius:10px;background:rgba(255,255,255,.28);font-size:clamp(1.1rem,5.4vw,1.9rem);cursor:pointer;padding:0;display:grid;place-items:center;min-width:0}
+.sw-zelle.voll{background:rgba(255,255,255,.12)}
+.sw-zelle.frei{background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 2px rgba(255,255,255,.9);animation:puls 1.4s ease-in-out infinite}
+.sw-lager{display:flex;flex-wrap:wrap;gap:8px}
+.sw-lagerteil{display:flex;align-items:center;gap:6px;border:2px solid var(--rand);background:var(--karte2);border-radius:14px;padding:6px 10px;cursor:pointer;font-weight:700;font-size:.92rem}
+.sw-lagerteil.an{border-color:var(--haupt);box-shadow:0 0 0 3px var(--haupt)}
+.sw-lager-ic{font-size:1.4rem}
+.sw-anz{color:var(--leise);font-size:.82rem}
+.sw-teile{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.sw-teil{display:flex;align-items:center;gap:10px;background:var(--karte2);border:2px solid var(--rand);border-radius:14px;padding:8px 10px}
+.sw-teil.zu{opacity:.55}
+.sw-teil-ic{font-size:1.7rem;flex:none;width:2.2rem;text-align:center}
+.sw-teil-name{flex:1;min-width:0;font-weight:700;line-height:1.25}
+.sw-karriere{display:flex;flex-direction:column;gap:6px}
+.sw-karriere .knopf{margin-top:8px;align-self:flex-start}
+.sw-belohnung{background:linear-gradient(135deg,rgba(253,230,138,.35),rgba(245,158,11,.18));border:2px solid #f59e0b;border-radius:18px;padding:12px 14px;margin:12px 0;text-align:left}
+.sw-beloh-zeile{font-size:1.15rem}
+.sw-ereignis{background:var(--karte);border-radius:12px;padding:8px 12px;margin-top:8px;font-weight:700}
+.sw-belohnung .knopfreihe{margin:10px 0 0}
+.sw-belohnung .knopfreihe .knopf{flex:0 1 auto}
+.sw-rl li{flex-wrap:nowrap}
+.sw-rl li.du{border:2px solid var(--haupt);background:var(--flaeche)}
+.sw-rl .sw-rl-av{font-size:1.6rem;flex:none}
+.sw-rl .sw-rl-name{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sw-rl .pk{white-space:nowrap}
+.sw-rl-luecke{justify-content:center;box-shadow:none!important;background:none!important}
+.sw-rl-vorschau{white-space:pre-wrap;background:var(--flaeche);border-radius:12px;padding:10px 12px;font-size:.92rem;max-height:260px;overflow:auto}
+@media (max-width:520px){.sw-waren{grid-template-columns:repeat(2,minmax(0,1fr))}.sw-teile{grid-template-columns:1fr}.sw-rl li{font-size:1rem;gap:8px;padding:10px}}
+`;
+  function init(cfg) {
+    C = cfg || {};
+    if (!document.getElementById('sw-stil')) { const s = document.createElement('style'); s.id = 'sw-stil'; s.textContent = CSS; document.head.append(s); }
+  }
+  return {init, P, avatar, avatarZeichen, muenzKnoten, rundeBelohnen, bonus, belohnungKnoten, startKarte, profilSeite, ladenSeite, weltenSeite, weltSeite,
+    abgabeFelder, profilAusAbgabe, ranglisteLehrkraft, ranglisteSeite, ranglisteAusAdresse, standKarte, WELTEN, AUSSTATTUNG, INTERESSEN, KOSTEN, LERN, _intern: {packen, entpacken, rlHash}};
+})();
+/* SPIELWELT-ENDE */
+</script>
 <script id="daten" type="application/json">
 {"version":1,
 "welten":[
@@ -2632,8 +3420,8 @@ const STUFEN = [
 ];
 const STUFE = {}; STUFEN.forEach(s => { STUFE[s.k] = s; });
 const RUNDE = 10;
-const VERSION = '2.8';
-const VERSION_DATUM = '03.12.2026';
+const VERSION = '3.0';
+const VERSION_DATUM = '12.12.2026';
 const ONLINE_ADRESSE = 'https://deutsch-ueben.github.io/wortarena/';
 const KEY = 'sprachspiel-fortschritt-v1';
 const KEY_DUELL = 'sprachspiel-duell-v1';
@@ -3228,8 +4016,11 @@ function start() {
   const avatarWahl = el('div', {class: 'avatarwahl', hidden: true},
     AVATARE.map(a => el('button', {type: 'button', class: a === F.avatar ? 'an' : null, 'aria-label': 'Avatar ' + a,
       onclick: () => { F.avatar = a; speichere(); start(); }}, a)));
-  const avatarKnopf = el('button', {class: 'avatar', type: 'button', title: 'Avatar wählen', 'aria-label': 'Avatar wählen'}, F.avatar);
-  avatarKnopf.addEventListener('click', () => { avatarWahl.hidden = !avatarWahl.hidden; });
+  const profil = SW.P().erstellt;
+  const avatarKnopf = profil
+    ? el('button', {class: 'avatar sw-hat', type: 'button', title: 'Dein Profil', 'aria-label': 'Dein Profil'}, SW.avatar(window.innerWidth <= 520 ? 54 : 64))
+    : el('button', {class: 'avatar', type: 'button', title: 'Avatar wählen', 'aria-label': 'Avatar wählen'}, F.avatar);
+  avatarKnopf.addEventListener('click', () => { if (profil) SW.profilSeite(); else avatarWahl.hidden = !avatarWahl.hidden; });
   const gruss = F.runden === 0 ? 'Hey! 👋 Wähl einen Bereich und leg los.' : lv.bis ? 'Noch ' + (lv.bis - F.punkte) + ' Punkte bis Level ' + (lv.nr + 1) : 'Höchstes Level erreicht! 👑';
   zeige(
     el('header', {class: 'hero'},
@@ -3258,6 +4049,7 @@ function start() {
       el('button', {class: 'aktion a-code', type: 'button', onclick: codeSeite}, el('span', {class: 'ai'}, '🔑'), 'Challenge', el('small', null, 'Code eingeben')),
       el('button', {class: 'aktion a-mix', type: 'button', onclick: mischungSeite}, el('span', {class: 'ai'}, '🧪'), 'Mix', el('small', null, 'eigene Mischung')),
       el('button', {class: 'aktion a-heft', type: 'button', onclick: heftSeite}, el('span', {class: 'ai'}, '📒'), 'Fehlerheft', el('small', null, heftAnz ? heftAnz + ' zum Üben' : 'noch leer'))),
+    SW.startKarte(),
     codeKarte(),
     zuletztBox,
     suche,
@@ -3599,6 +4391,10 @@ function ergebnisSeite() {
   R.ende = new Date(); R.sterne = sterne;
   rundeMerken(R);
   speichere();
+  const belohnung = SW.rundeBelohnen({richtig: R.richtig, n, wert: {L: 1, M: 2, S: 3, G: 2}[R.k] || 1,
+    art: R.heft ? 'h' : R.art === 'wiederholung' ? 'w' : R.gegner != null ? 'c' : 'n',
+    schluessel: zielCode(R.ids) + '-' + R.k + (R.typ ? TYPCODE[R.typ] : ''),
+    zusatz: R.heft && R.richtig ? 5 : 0, zusatzText: '📒 +5 Bonus fürs Ausbessern im Fehlerheft'});
 
   const titel = q === 1 ? 'Fehlerfrei! 🎉' : q >= 0.8 ? 'Sehr stark! 💪' : q >= 0.5 ? 'Gut gemacht! 👍' : 'Weiter üben – du schaffst das! 🌱';
   const teile = [
@@ -3660,7 +4456,8 @@ function ergebnisSeite() {
   teile.splice(5, 0, el('div', {class: 'lvlbox'},
     el('b', null, F.avatar + ' Level ' + lv.nr + ' · ' + lv.name),
     el('div', {class: 'xp dunkel'}, xpBalken),
-    el('span', {class: 'leise klein'}, lv.bis ? 'Noch ' + (lv.bis - F.punkte) + ' Punkte bis Level ' + (lv.nr + 1) : 'Höchstes Level erreicht! 👑')));
+    el('span', {class: 'leise klein'}, lv.bis ? 'Noch ' + (lv.bis - F.punkte) + ' Punkte bis Level ' + (lv.nr + 1) : 'Höchstes Level erreicht! 👑')),
+    SW.belohnungKnoten(belohnung));
   zeige(el('div', {class: 'karte ergebnis'}, teile));
   setTimeout(() => { xpBalken.style.width = Math.round(lv.anteil * 100) + '%'; }, 120);
   if (q === 1) { konfetti(100); ton('sieg'); } else if (q >= 0.8) { konfetti(50); ton('level'); }
@@ -3796,7 +4593,7 @@ function rundeMerken(r) {
 function offeneRunden() { return (F.protokoll || []).filter(x => x.i > (F.abgegeben || 0)); }
 function abgabePruef(s) { let h = hashText(ABGABE_SALZ + s), o = ''; for (let i = 0; i < 4; i++) { o += B32[h & 31]; h >>>= 5; } return o; }
 async function abgabeText(runden) {
-  const json = JSON.stringify({v: 1, a: 'W', c: F.code, s: minutenJetzt(), z: runden.map(x => [x.t, x.b, x.k, x.ty, x.r, x.n, x.p, x.art, x.d])});
+  const json = JSON.stringify(Object.assign({v: 1, a: 'W', c: F.code, s: minutenJetzt()}, SW.abgabeFelder(), {z: runden.map(x => [x.t, x.b, x.k, x.ty, x.r, x.n, x.p, x.art, x.d])}));
   let art = 'j', bytes = new TextEncoder().encode(json);
   if (typeof CompressionStream === 'function') {
     try { const st = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw')); bytes = new Uint8Array(await new Response(st).arrayBuffer()); art = 'z'; }
@@ -3885,7 +4682,8 @@ async function abgabeSeite(alle) {
   anhaengen(box, 
     el('ol', {class: 'klein'}, el('li', null, 'Tippe auf „Kopieren“.'), el('li', null, 'Öffne Teams und füge den Text bei der Aufgabe oder im Chat mit deiner Lehrkraft ein.')),
     feld, el('div', {class: 'knopfreihe'}, kopieren, teilen), meldung,
-    el('p', {class: 'leise klein'}, 'Im Text stehen nur dein Code und deine Runden (Bereich, Stufe, Punkte, Datum) – kein Name.'));
+    el('p', {class: 'leise klein'}, 'Im Text stehen nur dein Code und deine Runden (Bereich, Stufe, Punkte, Datum)' +
+      (SW.P().erstellt ? ', dazu dein Spitzname und Avatar für die Klassenrangliste' : '') + ' – kein echter Name.'));
 }
 
 /* Lehrkraft: Klassen, Codes, Abgaben, Übersicht (alles nur in diesem Browser) */
@@ -3903,7 +4701,7 @@ function csvSpeichern(zeilen, datei) {
 }
 function lehrkraftSeite(tab) {
   tab = tab || 'klassen';
-  const reiter = [['klassen', '🏫 Klassen & Codes'], ['abgaben', '📥 Abgaben einlesen'], ['uebersicht', '📊 Übersicht'], ['pruefen', '🔍 Ergebnisblatt prüfen'], ['info', 'ℹ️ Infos']];
+  const reiter = [['klassen', '🏫 Klassen & Codes'], ['abgaben', '📥 Abgaben einlesen'], ['uebersicht', '📊 Übersicht'], ['rangliste', '🏆 Rangliste'], ['pruefen', '🔍 Ergebnisblatt prüfen'], ['info', 'ℹ️ Infos']];
   const inhalt = el('div');
   zeige(
     el('button', {class: 'knopf mini', type: 'button', onclick: start}, '← Zurück'),
@@ -3911,7 +4709,8 @@ function lehrkraftSeite(tab) {
       el('h2', null, '👩‍🏫 Für Lehrkräfte'),
       el('nav', {class: 'reiter'}, reiter.map(([id, t]) => el('button', {class: 'reiter-k' + (id === tab ? ' an' : ''), type: 'button', onclick: () => lehrkraftSeite(id)}, t))),
       inhalt));
-  ({klassen: lkKlassen, abgaben: lkAbgaben, uebersicht: lkUebersicht, pruefen: pruefBox, info: lkInfo})[tab](inhalt);
+  ({klassen: lkKlassen, abgaben: lkAbgaben, uebersicht: lkUebersicht, pruefen: pruefBox, info: lkInfo,
+    rangliste: box => SW.ranglisteLehrkraft(box, {laden: lkLaden, speichern: lkSpeichern})})[tab](inhalt);
 }
 function lkHinweis() { return el('p', {class: 'leise klein'}, '🔒 Klassenlisten und Ergebnisse werden nur in diesem Browser auf diesem Gerät gespeichert, nicht im Internet. Sichere sie ab und zu als Datei (unten).'); }
 function lkKlassen(box, offen) {
@@ -3938,6 +4737,8 @@ function lkKlassen(box, offen) {
       const ids = new Set(d.klassen.map(k => k.id));
       neu.klassen.forEach(k => { if (!ids.has(k.id)) d.klassen.push(k); });
       Object.entries(neu.runden || {}).forEach(([c, l]) => { const alt = d.runden[c] || []; const keys = new Set(alt.map(r => r.key)); l.forEach(r => { if (!keys.has(r.key)) alt.push(r); }); d.runden[c] = alt; });
+      d.profil = d.profil || {}; Object.entries(neu.profil || {}).forEach(([c, p]) => { if (!d.profil[c] || (p.t || 0) > (d.profil[c].t || 0)) d.profil[c] = p; });
+      d.rlAus = Object.assign(d.rlAus || {}, neu.rlAus || {});
       lkSpeichern(d); lkKlassen(box);
     } catch (e) { alert('Diese Datei ist keine Wortarena-Sicherung.'); }
   });
@@ -4000,6 +4801,7 @@ function lkAbgaben(box) {
         if (keys.has(r.key)) { doppelt++; return; }
         keys.add(r.key); liste.push(r); neu++;
       });
+      SW.profilAusAbgabe(d, a);
       if (lkName(d, a.c)) wer.add(lkName(d, a.c).name); else unbekannt.add(a.c);
     });
     lkSpeichern(d);
@@ -4514,10 +5316,27 @@ function abzeichenSeite() {
           F.abzeichen[z.id] ? el('span', {class: 'klein'}, ' · ' + F.abzeichen[z.id].split('-').reverse().join('.')) : null))))));
 }
 
+SW.init({
+  app: 'W', appName: 'Wortarena',
+  adresse: /^https?:$/.test(location.protocol) ? location.href.split('#')[0] : ONLINE_ADRESSE,
+  zeige, toast, konfetti, ton, herunterladen, zurueck: () => start(),
+  code: () => F.code,
+  standardAvatar: () => F.avatar,
+  avatarGeaendert: a => { F.avatar = a; speichere(); },
+  stand: () => F,
+  standSetzen: f => { F = Object.assign(leer(), f); speichere(); themaAnwenden(); schriftAnwenden(); }
+});
 themaAnwenden();
 schriftAnwenden();
-(function () { const l = linkAusAdresse(); if (l) lehrkraftUebung(l); else start(); })();
-window.addEventListener('hashchange', () => { const l = linkAusAdresse(); if (l) lehrkraftUebung(l); });
+function adresseAuswerten() {
+  const rl = SW.ranglisteAusAdresse();
+  if (rl) { linkWeg(); SW.ranglisteSeite(rl); return true; }
+  const l = linkAusAdresse();
+  if (l) { lehrkraftUebung(l); return true; }
+  return false;
+}
+if (!adresseAuswerten()) start();
+window.addEventListener('hashchange', adresseAuswerten);
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { /* ohne Offline-Modus */ }); });
 }
