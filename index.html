@@ -510,7 +510,7 @@ const SW = (function () {
   const LERN = [0, 20, 50, 100, 170, 260, 370, 500, 650, 820];
   function teile(liste) { return liste.map(([id, n, i, p, ab]) => ({id, n, i, p, ab: ab || 0})); }
   const WELTEN = [
-    {id: 'hof', n: 'Stall und Hof', i: '🐎', text: 'Kaufe Tiere, baue deinen Stall aus und mach aus der kleinen Weide ein Gestüt.',
+    {id: 'hof', n: 'Stall und Hof', i: '🐎', text: 'Bau Koppel, Reitplatz und Stall, kauf Pferde und andere Tiere und mach aus der kleinen Weide ein Gestüt.',
       stufen: ['Kleine Weide', 'Unterstand', 'Stall', 'Reitstall', 'Bauernhof', 'Großer Hof', 'Gestüt', 'Turnierhof', 'Pferdezucht mit Preisen', 'Legendäres Gestüt'],
       teile: teile([['heu', 'Heuballen', '🌾', 10], ['karotten', 'Karotten', '🥕', 8], ['baum', 'Baum', '🌳', 12], ['blumen', 'Blumen', '🌼', 8], ['hase', 'Hase', '🐇', 30],
         ['katze', 'Katze', '🐈', 40, 1], ['huhn', 'Huhn', '🐔', 25, 1], ['hund', 'Hund', '🐕', 50, 1], ['pferd', 'Pferd', '🐴', 120, 2], ['ente', 'Ente', '🦆', 30, 2],
@@ -521,7 +521,7 @@ const SW = (function () {
       mittel: ['Ein ruhiger Tag am Hof. Die Tiere grasen auf der Weide. 🌾', 'Du hast den Stall ausgemistet – alles wieder sauber. 🧹'],
       schwach: ['Der Zaun hat ein Loch, die Hühner sind ausgebüxt. Beim nächsten Mal klappt’s besser! 🐔']},
     {id: 'sport', n: 'Sportkarriere', i: '⚽', varianten: {fussball: ['Fußball', '⚽'], volleyball: ['Volleyball', '🏐']},
-      text: 'Starte im Nachwuchsteam und steig Liga um Liga auf – bis ins Nationalteam und am Ende als Trainer:in.',
+      text: 'Bau dein eigenes Stadion, starte im Nachwuchsteam und steig Liga um Liga auf – bis ins Nationalteam und am Ende als Trainer:in.',
       stufen: ['Nachwuchsteam', 'Reserve', 'Kampfmannschaft', 'Landesliga', 'Regionalliga', '2. Liga', 'Bundesliga', 'Europacup', 'Nationalteam', 'Trainer:in'],
       teile: teile([['ball', 'Ball', '⚽', 10], ['trikot', 'Trikot', '👕', 20], ['schuhe', 'Sportschuhe', '👟', 25], ['flasche', 'Trinkflasche', '🥤', 8], ['uhr', 'Stoppuhr', '⏱️', 20],
         ['tor', 'Tor / Netz', '🥅', 60, 1], ['fahne', 'Vereinsfahne', '🚩', 15, 1], ['fans', 'Fans', '🙌', 40, 2], ['foto', 'Mannschaftsfoto', '📸', 50, 3], ['medaille', 'Medaille', '🏅', 80, 3],
@@ -570,7 +570,7 @@ const SW = (function () {
       gut: ['Alle Tische sind voll – die Gäste lieben dein Essen! 😋', 'Eine Zeitung hat dein Lokal gelobt! 📰', 'Rekordumsatz heute! 💰'],
       mittel: ['Ein normaler Tag mit zufriedenen Stammgästen. ☕', 'Du hast ein neues Rezept ausprobiert. 🍳'],
       schwach: ['Die Torte ist zusammengefallen – morgen backst du eine neue! 🍰']},
-    {id: 'haus', n: 'Haus und Freunde', i: '🏠', text: 'Richte dein Zimmer ein, lade Freunde ein, sammle Andenken von Reisen – bis zum Traumhaus.',
+    {id: 'haus', n: 'Haus und Garten', i: '🏠', text: 'Bau dein eigenes Haus mit Garten: Wände, Böden, Möbel, Pool – und lade Freunde ein.',
       stufen: ['Eigenes Zimmer', 'Zimmer mit Balkon', 'Kleine Wohnung', 'Große Wohnung', 'Kleines Haus', 'Haus mit Garten', 'Haus mit Pool', 'Villa', 'Villa am See', 'Traumhaus'],
       teile: teile([['bett', 'Bett', '🛏️', 30], ['stuhl', 'Stuhl', '🪑', 20], ['lampe', 'Lampe', '💡', 15], ['pflanze', 'Pflanze', '🪴', 12], ['buecher', 'Bücher', '📚', 25],
         ['sofa', 'Sofa', '🛋️', 60, 1], ['tv', 'Fernseher', '📺', 70, 1], ['gitarre', 'Gitarre', '🎸', 50, 1], ['karte', 'Weltkarte', '🗺️', 30, 1], ['koffer', 'Koffer', '🧳', 40, 2],
@@ -808,10 +808,342 @@ const SW = (function () {
 
   /* ---------- Welten ---------- */
   function weltStand(p, id) { return p.welten[id] || null; }
-  function stufeVon(p, id) { const s = weltStand(p, id); return s ? s.s : 0; }
-  function feldGroesse(stufe) { return {sp: Math.min(4 + stufe, 9), ze: Math.min(3 + Math.floor(stufe / 2), 7)}; }
   function teilIcon(w, t, ws) { if (w.id === 'sport' && t.id === 'ball' && ws && ws.v === 'volleyball') return '🏐'; return t.i; }
   function weltName(w, ws) { if (w.id === 'sport' && ws && ws.v) return w.varianten[ws.v][0] + 'karriere'; return w.n; }
+
+  /* ---------- Bauen: Grundstück schräg von oben (isometrisch), alles selbst gezeichnet ---------- */
+  const TW = 64, TH = 32, ZH = 34;
+  function groesse(stufe) { return Math.min(16, 8 + stufe); }
+  function farbe(c, f) {
+    if (typeof c !== 'string' || c[0] !== '#') return c;
+    const n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const m = v => Math.max(0, Math.min(255, Math.round(f < 1 ? v * f : v + (255 - v) * (f - 1))));
+    return 'rgb(' + m(r) + ',' + m(g) + ',' + m(b) + ')';
+  }
+  const EMOJI_SCHRIFT = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+  /* Zeichenhilfe: Koordinaten innerhalb eines Feldes (0..1), Höhe z in Wandhöhen-Einheiten */
+  function maler(ctx, ox, oy, s) {
+    const tw = TW * s, th = TH * s, zh = ZH * s;
+    let bx = 0, by = 0, rr = 0;
+    const rot = (x, y) => rr === 1 ? [1 - y, x] : rr === 2 ? [1 - x, 1 - y] : rr === 3 ? [y, 1 - x] : [x, y];
+    const P = (x, y, z) => { const q = rot(x, y); return [ox + (bx + q[0] - by - q[1]) * tw / 2, oy + (bx + q[0] + by + q[1]) * th / 2 - (z || 0) * zh]; };
+    const poly = (pts, fill, stroke, lw) => {
+      ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = (lw || 1) * Math.max(.6, s); ctx.stroke(); }
+    };
+    const m = {
+      s, tw, th, zh, ctx, P, poly,
+      tile(x, y, r) { bx = x; by = y; rr = r || 0; return m; },
+      get r() { return rr; },
+      B(x, y, z, w, d, h, c) {
+        let a = rot(x, y), b = rot(x + w, y + d);
+        const alt = rr; rr = 0;
+        const x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]), z1 = z + h;
+        poly([P(x0, y1, z), P(x1, y1, z), P(x1, y1, z1), P(x0, y1, z1)], farbe(c, .84));
+        poly([P(x1, y0, z), P(x1, y1, z), P(x1, y1, z1), P(x1, y0, z1)], farbe(c, .68));
+        poly([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], c);
+        rr = alt;
+      },
+      E(cx, cy, z, r, c) { const p = P(cx, cy, z); ctx.beginPath(); ctx.ellipse(p[0], p[1], r * tw / Math.SQRT2, r * th / Math.SQRT2, 0, 0, 2 * Math.PI); ctx.fillStyle = c; ctx.fill(); },
+      schatten(cx, cy, r) { m.E(cx, cy, 0, r, 'rgba(0,0,0,.16)'); },
+      C(cx, cy, z, r, h, c) {
+        const a = P(cx, cy, z), b = P(cx, cy, z + h), rx = r * tw / Math.SQRT2, ry = r * th / Math.SQRT2;
+        const g = ctx.createLinearGradient(a[0] - rx, 0, a[0] + rx, 0);
+        g.addColorStop(0, farbe(c, .95)); g.addColorStop(1, farbe(c, .62));
+        ctx.beginPath(); ctx.ellipse(a[0], a[1], rx, ry, 0, 0, Math.PI); ctx.lineTo(b[0] - rx, b[1]); ctx.lineTo(b[0] + rx, b[1]); ctx.closePath();
+        ctx.fillStyle = g; ctx.fill();
+        m.E(cx, cy, z + h, r, farbe(c, 1.06));
+      },
+      S(cx, cy, z, r, c) {
+        const p = P(cx, cy, z), rad = r * tw / Math.SQRT2 * .95;
+        const g = ctx.createRadialGradient(p[0] - rad * .35, p[1] - rad * .4, rad * .1, p[0], p[1], rad);
+        g.addColorStop(0, farbe(c, 1.25)); g.addColorStop(1, farbe(c, .7));
+        ctx.beginPath(); ctx.arc(p[0], p[1], rad, 0, 2 * Math.PI); ctx.fillStyle = g; ctx.fill();
+      },
+      K(cx, cy, z, r, h, c) {
+        const a = P(cx, cy, z), t = P(cx, cy, z + h), rx = r * tw / Math.SQRT2, ry = r * th / Math.SQRT2;
+        const g = ctx.createLinearGradient(a[0] - rx, 0, a[0] + rx, 0);
+        g.addColorStop(0, farbe(c, 1.1)); g.addColorStop(1, farbe(c, .65));
+        ctx.beginPath(); ctx.ellipse(a[0], a[1], rx, ry, 0, 0, Math.PI); ctx.lineTo(t[0], t[1]); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+      },
+      L(pts, c, w) { ctx.beginPath(); pts.forEach((q, i) => { const p = P(q[0], q[1], q[2]); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.strokeStyle = c; ctx.lineWidth = (w || 1) * Math.max(.6, s); ctx.lineCap = 'round'; ctx.stroke(); },
+      ring(cx, cy, z, r, c, w) { const p = P(cx, cy, z); ctx.beginPath(); ctx.arc(p[0], p[1], r * tw, 0, 2 * Math.PI); ctx.strokeStyle = c; ctx.lineWidth = (w || 3) * s; ctx.stroke(); },
+      text(t, cx, cy, z, gr, c) { const p = P(cx, cy, z); ctx.font = '900 ' + Math.round(gr * tw) + 'px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = c; ctx.fillText(t, p[0], p[1]); },
+      T(e, cx, cy, gr, z) {
+        const p = P(cx, cy, z || 0), f = Math.max(6, gr * tw);
+        if (!z) m.schatten(cx, cy, gr * .42);
+        ctx.save(); ctx.font = Math.round(f) + 'px ' + EMOJI_SCHRIFT; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#000';
+        ctx.translate(p[0], p[1] + f * .08); if (rr % 2) ctx.scale(-1, 1); ctx.fillText(e, 0, 0); ctx.restore();
+      }
+    };
+    return m;
+  }
+
+  /* Baukatalog: [id, Name, Preis, ab Stufe (0 = gleich), Zeichnung oder Emoji, Größe] */
+  const BAU = {};
+  function reg(kat, g, welten, liste) { liste.forEach(([id, n, p, ab, z, gr]) => { BAU[id] = {id, n, kat, g, w: welten, p, ab: ab || 0, z, gr}; }); }
+  const BODEN_FARBE = {gras: '#7cc95b', weg: '#c3c9d2', kies: '#d6d0c4', parkett: '#c58a55', fliesen: '#e5e9ef', teppich: '#a78bfa', holzdeck: '#b7793f',
+    beton: '#a3a8b1', sand: '#f0d28c', wasser: '#3fb6f2', stroh: '#e9c24a', erde: '#b98552', rasen: '#4fbf5e', linie: '#4fbf5e', laufbahn: '#c2412f'};
+  reg('boden', 'Böden', null, [['gras', 'Gras', 0], ['weg', 'Pflaster', 2], ['kies', 'Kiesweg', 1], ['parkett', 'Parkett', 3], ['fliesen', 'Fliesen', 3],
+    ['beton', 'Beton', 2], ['teppich', 'Teppich', 4, 1], ['holzdeck', 'Holzterrasse', 3, 1], ['sand', 'Sand', 2], ['wasser', 'Wasser (Pool, Teich)', 8, 2]]);
+  reg('boden', 'Böden', ['hof'], [['stroh', 'Stroh', 2], ['erde', 'Reitplatz', 2]]);
+  reg('boden', 'Böden', ['sport'], [['rasen', 'Spielfeld-Rasen', 2], ['linie', 'Rasen mit Linie', 3], ['laufbahn', 'Laufbahn', 3, 2]]);
+  const WAND_FARBE = {wand_weiss: '#eef2f7', wand_gelb: '#fde68a', wand_blau: '#a5c8f5', wand_rosa: '#f7c6dc', wand_gruen: '#bbe5b3', wand_ziegel: '#b5532e', wand_holz: '#a8722f'};
+  reg('wand', 'Wände', null, [['wand_weiss', 'Wand weiß', 4], ['wand_gelb', 'Wand gelb', 4], ['wand_blau', 'Wand blau', 4], ['wand_rosa', 'Wand rosa', 4],
+    ['wand_gruen', 'Wand grün', 4], ['wand_ziegel', 'Ziegelwand', 5], ['wand_holz', 'Holzwand', 4], ['fenster', 'Fenster', 8], ['tuer', 'Tür', 8],
+    ['zaun', 'Holzzaun', 2], ['hecke', 'Hecke', 3], ['glas', 'Glaswand', 6, 3]]);
+  reg('wand', 'Wände', ['hof'], [['stallbox', 'Boxenwand', 5]]);
+  reg('wand', 'Wände', ['sport'], [['bande', 'Werbebande', 3]]);
+
+  reg('objekt', 'Garten', null, [
+    ['baum', 'Laubbaum', 12, 0, m => { m.schatten(.5, .5, .36); m.C(.5, .5, 0, .07, .55, '#7c4a1e'); m.S(.4, .58, .78, .26, '#16a34a'); m.S(.62, .44, .86, .27, '#22c55e'); m.S(.5, .52, 1.06, .25, '#4ade80'); }],
+    ['tanne', 'Nadelbaum', 12, 0, m => { m.schatten(.5, .5, .32); m.C(.5, .5, 0, .06, .25, '#7c4a1e'); m.K(.5, .5, .2, .38, .6, '#166534'); m.K(.5, .5, .58, .3, .52, '#15803d'); m.K(.5, .5, .95, .21, .45, '#16a34a'); }],
+    ['busch', 'Busch', 5, 0, m => { m.schatten(.5, .5, .32); m.S(.38, .6, .2, .2, '#15803d'); m.S(.62, .44, .22, .22, '#16a34a'); m.S(.5, .52, .3, .2, '#22c55e'); }],
+    ['blumen', 'Blumenbeet', 4, 0, m => { m.B(.12, .12, 0, .76, .76, .1, '#92400e'); m.B(.15, .15, .1, .7, .7, .02, '#4d7c0f');
+      [['#f43f5e', .3, .3], ['#facc15', .62, .28], ['#a855f7', .45, .5], ['#fb923c', .28, .7], ['#f472b6', .7, .68], ['#38bdf8', .72, .46]].forEach(([c, x, y]) => m.S(x, y, .18, .07, c)); }],
+    ['bank', 'Gartenbank', 10, 0, m => { m.B(.15, .45, 0, .05, .3, .18, '#475569'); m.B(.8, .45, 0, .05, .3, .18, '#475569'); m.B(.12, .42, .18, .76, .34, .05, '#b45309'); m.B(.12, .38, .23, .76, .05, .3, '#b45309'); }],
+    ['laterne', 'Laterne', 8, 0, m => { m.C(.5, .5, 0, .09, .04, '#334155'); m.C(.5, .5, 0, .025, .95, '#334155'); m.B(.41, .41, .95, .18, .18, .2, '#fef08a'); m.B(.38, .38, 1.15, .24, .24, .04, '#334155'); }],
+    ['briefkasten', 'Postkasten', 4, 0, m => { m.C(.5, .5, 0, .03, .45, '#475569'); m.B(.36, .4, .45, .28, .2, .2, '#facc15'); }],
+    ['grill', 'Grill', 12, 1, m => { m.C(.5, .5, 0, .03, .32, '#334155'); m.C(.5, .5, .3, .22, .1, '#1f2937'); m.E(.5, .5, .4, .18, '#f97316'); m.E(.5, .5, .41, .1, '#fde047'); }],
+    ['schaukel', 'Schaukel', 20, 1, m => { const c = '#a16207'; m.B(.08, .45, 0, .06, .06, .95, c); m.L([[.35, .48, .95], [.35, .48, .33]], '#334155'); m.L([[.65, .48, .95], [.65, .48, .33]], '#334155');
+      m.B(.33, .42, .3, .34, .12, .04, '#dc2626'); m.B(.86, .45, 0, .06, .06, .95, c); m.B(.08, .45, .95, .84, .06, .06, c); }],
+    ['schirm', 'Sonnenliege mit Schirm', 15, 1, m => { m.B(.1, .15, .1, .36, .7, .06, '#38bdf8'); m.B(.1, .15, .16, .36, .14, .12, '#38bdf8'); m.C(.7, .5, 0, .02, .8, '#e5e7eb'); m.K(.7, .5, .7, .42, .2, '#ef4444'); }],
+    ['trampolin', 'Trampolin', 25, 2, m => { m.C(.5, .5, 0, .42, .22, '#1d4ed8'); m.E(.5, .5, .22, .35, '#111827'); }],
+    ['brunnen', 'Brunnen', 40, 3, m => { m.C(.5, .5, 0, .43, .18, '#94a3b8'); m.E(.5, .5, .18, .37, '#38bdf8'); m.C(.5, .5, .18, .06, .35, '#cbd5e1'); m.C(.5, .5, .5, .16, .05, '#cbd5e1'); m.S(.5, .5, .62, .07, '#7dd3fc'); }]
+  ]);
+  reg('objekt', 'Wohnen', null, [
+    ['bett', 'Bett', 25, 0, m => { m.B(.12, .06, 0, .76, .06, .55, '#92400e'); m.B(.12, .12, 0, .76, .78, .2, '#92400e'); m.B(.14, .14, .2, .72, .74, .08, '#f8fafc'); m.B(.17, .16, .28, .66, .17, .07, '#ffffff'); m.B(.14, .4, .28, .72, .48, .05, '#3b82f6'); }],
+    ['sofa', 'Sofa', 30, 0, m => { m.B(.08, .3, 0, .84, .5, .2, '#7c3aed'); m.B(.08, .3, .2, .84, .14, .3, '#6d28d9'); m.B(.08, .3, .2, .1, .5, .13, '#7c3aed'); m.B(.82, .3, .2, .1, .5, .13, '#7c3aed');
+      m.B(.19, .45, .2, .3, .33, .06, '#a78bfa'); m.B(.51, .45, .2, .3, .33, .06, '#a78bfa'); }],
+    ['sessel', 'Sessel', 12, 0, m => { m.B(.25, .3, 0, .5, .45, .2, '#0d9488'); m.B(.25, .3, .2, .5, .12, .32, '#0f766e'); m.B(.25, .3, .2, .08, .45, .13, '#0d9488'); m.B(.67, .3, .2, .08, .45, .13, '#0d9488'); }],
+    ['esstisch', 'Esstisch mit Sesseln', 20, 0, m => { const s = '#7c2d12', l = '#78350f'; m.B(.38, .02, 0, .24, .2, .22, s); m.B(.38, .02, .22, .24, .04, .28, s);
+      [[.2, .25], [.74, .25], [.2, .69], [.74, .69]].forEach(([x, y]) => m.B(x, y, 0, .06, .06, .38, l)); m.B(.15, .2, .38, .7, .6, .05, '#b45309'); m.S(.5, .5, .47, .05, '#ef4444');
+      m.B(.38, .78, 0, .24, .2, .22, s); m.B(.38, .94, .22, .24, .04, .28, s); }],
+    ['kueche', 'Küchenzeile', 35, 0, m => { m.B(.04, .06, .85, .92, .22, .3, '#cbd5e1'); m.B(.04, .06, 0, .92, .42, .45, '#e2e8f0'); m.B(.03, .05, .45, .94, .44, .04, '#475569');
+      m.E(.3, .27, .5, .08, '#111827'); m.E(.56, .27, .5, .08, '#111827'); m.L([[.35, .48, .05], [.35, .48, .4]], '#94a3b8'); m.L([[.65, .48, .05], [.65, .48, .4]], '#94a3b8'); }],
+    ['kuehlschrank', 'Kühlschrank', 20, 0, m => { m.B(.2, .15, 0, .6, .55, 1.15, '#f1f5f9'); m.L([[.2, .7, .75], [.8, .7, .75]], '#94a3b8'); m.B(.68, .7, .82, .04, .02, .22, '#64748b'); }],
+    ['regal', 'Bücherregal', 15, 0, m => { m.B(.08, .3, 0, .84, .32, 1.05, '#92400e'); const f = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7', '#f97316'];
+      [.08, .42, .76].forEach((z, j) => { for (let i = 0; i < 5; i++) m.B(.14 + i * .15, .6, z, .11, .03, .24 - ((i + j) % 2) * .05, f[(i + j) % 6]); }); }],
+    ['tv', 'Fernseher', 25, 0, m => { m.B(.12, .4, 0, .76, .32, .3, '#334155'); m.B(.18, .48, .3, .64, .06, .42, '#0f172a'); m.B(.21, .54, .33, .58, .005, .36, '#38bdf8'); }],
+    ['schreibtisch', 'Schreibtisch mit PC', 30, 0, m => { m.B(.1, .15, 0, .05, .5, .4, '#94a3b8'); m.B(.85, .15, 0, .05, .5, .4, '#94a3b8'); m.B(.08, .12, .4, .84, .56, .04, '#f8fafc');
+      m.B(.32, .18, .44, .36, .05, .3, '#0f172a'); m.B(.34, .23, .47, .32, .005, .25, '#60a5fa'); m.B(.35, .4, .44, .3, .12, .02, '#cbd5e1');
+      m.C(.5, .85, 0, .03, .24, '#334155'); m.B(.38, .74, .24, .24, .2, .05, '#1f2937'); m.B(.38, .92, .29, .24, .04, .26, '#1f2937'); }],
+    ['stehlampe', 'Stehlampe', 6, 0, m => { m.C(.5, .5, 0, .1, .03, '#334155'); m.C(.5, .5, 0, .02, .85, '#334155'); m.C(.5, .5, .8, .14, .22, '#fde68a'); }],
+    ['zimmerpflanze', 'Zimmerpflanze', 5, 0, m => { m.C(.5, .5, 0, .14, .25, '#c2410c'); m.S(.44, .56, .45, .16, '#16a34a'); m.S(.58, .45, .52, .15, '#22c55e'); m.S(.5, .5, .63, .13, '#4ade80'); }],
+    ['badewanne', 'Badewanne', 30, 1, m => { m.B(.08, .18, 0, .84, .64, .32, '#f8fafc'); m.B(.14, .24, .32, .72, .52, .005, '#7dd3fc'); }],
+    ['kamin', 'Kamin', 45, 3, m => { m.B(.1, .2, 0, .8, .45, .85, '#b5532e'); m.B(.05, .18, .85, .9, .5, .06, '#78350f'); m.B(.32, .645, .08, .36, .005, .34, '#1f2937'); m.S(.5, .66, .15, .08, '#f97316'); m.S(.5, .66, .2, .05, '#fde047'); }],
+    ['klavier', 'Klavier', 60, 4, m => { m.B(.1, .25, 0, .8, .35, .85, '#111827'); m.B(.12, .6, .42, .76, .14, .05, '#f8fafc'); m.C(.5, .85, 0, .15, .25, '#1f2937'); }]
+  ]);
+  reg('objekt', 'Stall', ['hof'], [
+    ['heuballen', 'Heuballen', 6, 0, m => { m.schatten(.5, .5, .38); m.C(.5, .5, 0, .34, .42, '#d4a017'); m.E(.5, .5, .42, .22, '#eab308'); m.E(.5, .5, .42, .1, '#ca8a04'); }],
+    ['strohballen', 'Strohballen', 5, 0, m => { m.B(.15, .25, 0, .7, .45, .3, '#facc15'); m.L([[.35, .7, 0], [.35, .7, .3], [.35, .25, .3]], '#a16207'); m.L([[.65, .7, 0], [.65, .7, .3], [.65, .25, .3]], '#a16207'); }],
+    ['trog', 'Wassertrog', 8, 0, m => { m.B(.12, .3, 0, .76, .4, .25, '#78716c'); m.B(.16, .34, .25, .68, .32, .005, '#38bdf8'); }],
+    ['krippe', 'Futterkrippe', 10, 0, m => { m.B(.12, .3, 0, .06, .4, .45, '#78350f'); m.B(.82, .3, 0, .06, .4, .45, '#78350f'); m.B(.12, .3, .2, .76, .4, .25, '#92400e'); m.B(.16, .34, .45, .68, .32, .08, '#eab308'); }],
+    ['sattelbock', 'Sattel auf Bock', 12, 1, m => { m.B(.25, .4, 0, .05, .2, .4, '#78350f'); m.B(.7, .4, 0, .05, .2, .4, '#78350f'); m.B(.25, .38, .4, .5, .24, .06, '#a16207'); m.B(.3, .33, .46, .4, .34, .1, '#7c2d12'); }],
+    ['hindernis', 'Sprung-Hindernis', 15, 1, m => { m.B(.08, .46, 0, .08, .08, .7, '#f8fafc'); m.B(.08, .48, .3, .84, .04, .05, '#ef4444'); m.B(.08, .48, .55, .84, .04, .05, '#2563eb'); m.B(.84, .46, 0, .08, .08, .7, '#f8fafc'); }],
+    ['schubkarre', 'Scheibtruhe', 8, 0, m => { m.B(.05, .35, .22, .2, .04, .03, '#78350f'); m.B(.05, .61, .22, .2, .04, .03, '#78350f'); m.B(.2, .3, .12, .5, .4, .18, '#16a34a'); m.S(.78, .5, .1, .1, '#1f2937'); }],
+    ['silo', 'Silo', 60, 3, m => { m.schatten(.5, .5, .4); m.C(.5, .5, 0, .34, 1.5, '#cbd5e1'); m.K(.5, .5, 1.5, .36, .3, '#64748b'); }],
+    ['traktor', 'Traktor', 100, 4, '🚜', .62]
+  ]);
+  reg('objekt', 'Stadion', ['sport'], [
+    ['tor', 'Tor', 25, 0, m => { m.poly([m.P(.05, .45, .62), m.P(.95, .45, .62), m.P(.95, .1, 0), m.P(.05, .1, 0)], 'rgba(255,255,255,.28)');
+      for (let i = 1; i < 6; i++) { const u = .05 + i * .15; m.L([[u, .45, .62], [u, .1, 0]], 'rgba(255,255,255,.7)'); }
+      m.B(.03, .43, 0, .05, .05, .62, '#f8fafc'); m.B(.92, .43, 0, .05, .05, .62, '#f8fafc'); m.B(.03, .43, .62, .94, .05, .05, '#f8fafc'); }],
+    ['netz', 'Volleyballnetz', 25, 0, m => { m.B(.04, .47, 0, .05, .05, .95, '#334155'); m.poly([m.P(.08, .5, .6), m.P(.92, .5, .6), m.P(.92, .5, .9), m.P(.08, .5, .9)], 'rgba(255,255,255,.35)', 'rgba(255,255,255,.9)');
+      for (let i = 1; i < 6; i++) m.L([[.08 + i * .14, .5, .6], [.08 + i * .14, .5, .9]], 'rgba(255,255,255,.7)'); m.B(.91, .47, 0, .05, .05, .95, '#334155'); }],
+    ['eckfahne', 'Eckfahne', 4, 0, m => { m.C(.5, .5, 0, .015, .6, '#f8fafc'); m.poly([m.P(.5, .5, .6), m.P(.5, .5, .45), m.P(.82, .5, .52)], '#facc15'); }],
+    ['tribuene', 'Tribüne', 20, 0, m => { const g = '#94a3b8'; m.B(0, 0, 0, 1, .34, .6, g); m.B(0, .34, 0, 1, .33, .4, g); m.B(0, .67, 0, 1, .33, .2, g);
+      m.B(.04, .06, .6, .92, .18, .08, '#2563eb'); m.B(.04, .4, .4, .92, .18, .08, '#dc2626'); m.B(.04, .73, .2, .92, .18, .08, '#2563eb'); }],
+    ['trainerbank', 'Trainerbank', 15, 1, m => { m.B(.08, .2, 0, .84, .05, .62, '#64748b'); m.B(.1, .3, 0, .8, .3, .2, '#1e3a8a'); m.B(.08, .2, .62, .84, .6, .03, '#bae6fd'); }],
+    ['flutlicht', 'Flutlicht', 35, 2, m => { m.schatten(.5, .5, .2); m.C(.5, .5, 0, .05, 1.9, '#64748b'); m.B(.25, .42, 1.85, .5, .12, .35, '#e2e8f0');
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) m.B(.29 + i * .15, .54, 1.9 + j * .15, .12, .005, .1, '#fef9c3'); }],
+    ['anzeige', 'Anzeigetafel', 50, 3, m => { m.B(.15, .45, 0, .06, .06, .9, '#475569'); m.B(.79, .45, 0, .06, .06, .9, '#475569'); m.B(.05, .42, .9, .9, .1, .5, '#0f172a'); m.text('2:1', .5, .53, 1.15, .28, '#facc15'); }],
+    ['ballnetz', 'Bälle im Netz', 8, 0, m => { [[.4, .45, .1], [.6, .5, .1], [.5, .62, .1], [.5, .5, .27]].forEach(([x, y, z]) => m.S(x, y, z, .1, '#f8fafc')); m.C(.5, .5, 0, .25, .42, 'rgba(255,255,255,.22)'); }],
+    ['vitrine', 'Pokalvitrine', 120, 6, m => { m.B(.22, .22, 0, .56, .56, .5, '#78350f'); m.T('🏆', .5, .5, .34, .52); m.B(.22, .22, .5, .56, .56, .55, 'rgba(186,230,253,.35)'); }]
+  ]);
+  reg('objekt', 'Extra', ['restaurant'], [['theke', 'Theke', 25, 0, m => { m.B(.04, .3, 0, .92, .42, .52, '#7c2d12'); m.B(.02, .28, .52, .96, .46, .05, '#e7e5e4'); m.C(.7, .45, .57, .05, .08, '#f8fafc'); }]]);
+  reg('objekt', 'Extra', ['gaming'], [['arcade', 'Spielautomat', 40, 0, m => { m.B(.25, .3, 0, .5, .45, 1.05, '#7c3aed'); m.B(.25, .62, .4, .5, .2, .05, '#4c1d95'); m.B(.27, .75, .55, .46, .005, .32, '#22d3ee'); m.S(.38, .76, .47, .03, '#ef4444'); }]]);
+  reg('objekt', 'Extra', ['atelier'], [['staffelei', 'Staffelei', 20, 0, m => { m.L([[.5, .2, 0], [.5, .45, 1]], '#92400e', 3); m.L([[.3, .6, 0], [.5, .45, 1]], '#92400e', 3); m.L([[.7, .6, 0], [.5, .45, 1]], '#92400e', 3);
+    m.B(.28, .55, .4, .44, .02, .45, '#f8fafc'); m.B(.33, .575, .5, .2, .005, .2, '#f472b6'); m.B(.5, .575, .58, .15, .005, .2, '#38bdf8'); }]]);
+  reg('objekt', 'Extra', ['creator'], [
+    ['stativ', 'Kamera auf Stativ', 25, 0, m => { m.L([[.5, .3, 0], [.5, .5, .85]], '#334155', 2); m.L([[.3, .65, 0], [.5, .5, .85]], '#334155', 2); m.L([[.7, .65, 0], [.5, .5, .85]], '#334155', 2); m.B(.38, .38, .85, .24, .3, .18, '#111827'); m.S(.5, .7, .94, .06, '#475569'); }],
+    ['ringlicht', 'Ringlicht', 20, 0, m => { m.C(.5, .5, 0, .1, .03, '#334155'); m.C(.5, .5, 0, .02, 1.0, '#334155'); m.ring(.5, .5, 1.25, .2, '#fef9c3', 4); }]]);
+  reg('objekt', 'Extra', ['feuerwehr'], [
+    ['schlauch', 'Schlauchrolle', 8, 0, m => { m.C(.5, .5, 0, .32, .14, '#b91c1c'); m.E(.5, .5, .14, .14, '#7f1d1d'); }],
+    ['hydrant', 'Hydrant', 10, 0, m => { m.C(.5, .5, 0, .12, .5, '#dc2626'); m.S(.5, .5, .52, .12, '#dc2626'); m.B(.3, .45, .3, .4, .1, .08, '#b91c1c'); }]]);
+  reg('figur', 'Figuren', null, [['ich', 'Du selbst', 0, 0, '', .58], ['freund', 'Freund', 8, 0, '🧑', .55], ['freundin', 'Freundin', 8, 0, '👩', .55], ['kind', 'Kind', 8, 0, '🧒', .5],
+    ['hund', 'Hund', 30, 0, '🐕', .5], ['katze', 'Katze', 25, 0, '🐈', .45], ['hase', 'Hase', 15, 0, '🐇', .42]]);
+  reg('figur', 'Tiere', ['hof'], [['pferd', 'Pferd', 60, 0, '🐎', .66], ['huhn', 'Huhn', 10, 0, '🐓', .42], ['ente', 'Ente', 10, 0, '🦆', .42], ['schaf', 'Schaf', 25, 1, '🐑', .5],
+    ['ziege', 'Ziege', 25, 1, '🐐', .5], ['kuh', 'Kuh', 45, 2, '🐄', .62], ['schwein', 'Schwein', 30, 2, '🐖', .5], ['einhorn', 'Einhorn', 400, 8, '🦄', .66]]);
+  reg('figur', 'Mannschaft', ['sport'], [['spieler', 'Spieler', 15, 0, '🏃‍♂️', .55], ['spielerin', 'Spielerin', 15, 0, '🏃‍♀️', .55], ['schiri', 'Schiedsrichter:in', 20, 1, '🧑‍⚖️', .55],
+    ['trainer', 'Trainer:in', 25, 2, '🧑‍💼', .55], ['fan', 'Fan', 8, 0, '🙋', .5]]);
+  const DEKO_WEG = {sport: ['licht', 'stadion'], hof: ['heu', 'scheune', 'haus'], haus: ['lampe', 'pflanze', 'pool'], buch: ['lampe', 'pflanze', 'sofa'], gaming: ['licht', 'sessel'], creator: ['licht'], feuerwehr: ['haus']};
+  const INNEN = new Set(['parkett', 'fliesen', 'teppich', 'beton', 'stroh']);
+
+  function teilInfo(id, w) {
+    if (BAU[id]) return BAU[id];
+    const t = w.teile.find(z => z.id === id);
+    return t ? {id, n: t.n, kat: 'deko', g: 'Deko', p: t.p, ab: t.ab, z: t.i, gr: .5, teil: t} : null;
+  }
+  function katalog(w, kat) {
+    if (kat === 'deko') return w.teile.filter(t => !BAU[t.id] && !(DEKO_WEG[w.id] || []).includes(t.id)).map(t => teilInfo(t.id, w));
+    return Object.values(BAU).filter(b => b.kat === kat && (!b.w || b.w.includes(w.id)));
+  }
+
+  function bodenZeichnen(m, id, x, y) {
+    const hsh = ((x * 73856093) ^ (y * 19349663)) >>> 0;
+    let c = BODEN_FARBE[id] || BODEN_FARBE.gras;
+    if (id === 'gras') c = ['#7cc95b', '#76c356', '#82cd61'][hsh % 3];
+    if (id === 'rasen' || id === 'linie') c = (x + y) % 2 ? '#4fbf5e' : '#45b054';
+    m.poly([m.P(0, 0), m.P(1, 0), m.P(1, 1), m.P(0, 1)], c, 'rgba(0,0,0,.07)');
+    const dunkel = farbe(c, .86);
+    if (id === 'gras') { const a = (hsh % 7) / 10 + .15, b = (hsh % 5) / 7 + .15; m.L([[a, b, 0], [a, b, .07]], '#4d9a35'); m.L([[b, a, 0], [b, a, .06]], '#4d9a35'); }
+    else if (id === 'parkett' || id === 'holzdeck') [.25, .5, .75].forEach(u => m.L([[0, u, 0], [1, u, 0]], dunkel));
+    else if (id === 'fliesen' || id === 'weg') { m.L([[.5, 0, 0], [.5, 1, 0]], dunkel); m.L([[0, .5, 0], [1, .5, 0]], dunkel); }
+    else if (id === 'teppich') m.poly([m.P(.12, .12), m.P(.88, .12), m.P(.88, .88), m.P(.12, .88)], null, '#7c3aed');
+    else if (id === 'stroh') for (let i = 0; i < 4; i++) { const a = ((hsh >> i) % 9) / 10 + .05, b = ((hsh >> (i + 3)) % 9) / 10 + .05; m.L([[a, b, 0], [a + .15, b + .05, 0]], '#b8860b'); }
+    else if (id === 'kies' || id === 'sand') for (let i = 0; i < 5; i++) { const a = ((hsh >> i) % 9) / 10 + .05, b = ((hsh >> (i + 4)) % 9) / 10 + .05; m.E(a, b, 0, .02, dunkel); }
+    else if (id === 'linie') m.L([[0, 0, 0], [1, 0, 0]], '#ffffff', 2.2);
+    else if (id === 'laufbahn') m.L([[0, .5, 0], [1, .5, 0]], '#fde2dd', 1.4);
+    else if (id === 'wasser') { m.L([[.25, .4, 0], [.45, .35, 0]], '#bae6fd', 1.5); m.L([[.55, .7, 0], [.75, .65, 0]], '#bae6fd', 1.5); }
+  }
+  function wandFarbe(ws, x, y, d, id) {
+    if (WAND_FARBE[id]) return WAND_FARBE[id];
+    const nb = d === 'n' ? [(x - 1) + ',' + y + ',n', (x + 1) + ',' + y + ',n'] : [x + ',' + (y - 1) + ',w', x + ',' + (y + 1) + ',w'];
+    for (const k of nb) { const v = ws.waende && ws.waende[k]; if (WAND_FARBE[v]) return WAND_FARBE[v]; }
+    return WAND_FARBE.wand_weiss;
+  }
+  function wandZeichnen(m, x, y, d, id, hoch, ws) {
+    m.tile(x, y);
+    const n = d === 'n';
+    const box = (u0, u1, z0, z1, dick, c) => n ? m.B(u0, -dick / 2, z0, u1 - u0, dick, z1 - z0, c) : m.B(-dick / 2, u0, z0, dick, u1 - u0, z1 - z0, c);
+    const flaeche = (u0, u1, z0, z1, c, rand) => { const v = .052; const q = n ? [[u0, v], [u1, v]] : [[v, u0], [v, u1]];
+      m.poly([m.P(q[0][0], q[0][1], z0), m.P(q[1][0], q[1][1], z0), m.P(q[1][0], q[1][1], z1), m.P(q[0][0], q[0][1], z1)], c, rand); };
+    const H = hoch ? 1.25 : .3;
+    if (id === 'zaun') { box(0, 1, .15, .2, .03, '#d97706'); box(0, 1, .32, .37, .03, '#d97706'); [.04, .5, .96].forEach(u => box(u - .03, u + .03, 0, .45, .06, '#b45309')); return; }
+    if (id === 'hecke') { box(0, 1, 0, .55, .26, '#166534'); return; }
+    if (id === 'bande') { box(0, 1, 0, .24, .06, '#f8fafc'); flaeche(.06, .94, .05, .19, '#2563eb'); return; }
+    if (id === 'stallbox') { box(0, 1, 0, .55, .08, '#92400e'); if (hoch) { for (let u = .08; u < 1; u += .14) box(u - .012, u + .012, .55, 1.08, .02, '#334155'); box(0, 1, 1.08, 1.13, .06, '#334155'); } return; }
+    if (id === 'glas') { box(0, 1, 0, H, .05, 'rgba(186,230,253,.42)'); box(0, 1, H - .04, H, .06, '#94a3b8'); return; }
+    box(0, 1, 0, H, .1, wandFarbe(ws, x, y, d, id));
+    if (id === 'wand_ziegel' && hoch) for (let z = .2; z < H; z += .2) flaeche(0, 1, z, z + .012, 'rgba(0,0,0,.18)');
+    if (id === 'fenster' && hoch) { flaeche(.2, .8, .45, .98, '#bfe3fb', '#ffffff'); m.L(n ? [[.5, .053, .45], [.5, .053, .98]] : [[.053, .5, .45], [.053, .5, .98]], '#ffffff', 1.4); }
+    if (id === 'tuer') { flaeche(.28, .72, 0, hoch ? .95 : H, '#92400e'); if (hoch) m.E(n ? .65 : .055, n ? .055 : .65, .45, .025, '#fde68a'); }
+  }
+  function objektZeichnen(m, x, y, wert, w, ws, p) {
+    const [id, r] = String(wert).split('|');
+    const it = teilInfo(id, w);
+    m.tile(x, y, +r || 0);
+    if (!it) return;
+    if (typeof it.z === 'function') it.z(m);
+    else m.T(id === 'ich' ? avatarZeichen(p) : it.teil ? teilIcon(w, it.teil, ws) : it.z, .5, .55, it.gr || .5);
+    m.tile(x, y, 0);
+  }
+  /* Ganzes Grundstück zeichnen; gibt die Lage für das Antippen zurück */
+  function feldZeichnen(cv, ws, w, opt) {
+    const N = groesse(ws.s), s = opt.s, tw = TW * s, th = TH * s, zh = ZH * s;
+    const pad = 6, oben = 2.4 * zh, unten = .35 * zh;
+    const W = Math.ceil(N * tw + 2 * pad), H = Math.ceil(N * th + oben + unten + 2 * pad);
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const ox = pad + N * tw / 2, oy = pad + oben;
+    const m = maler(ctx, ox, oy, s);
+    for (let i = 0; i < N; i++) {
+      m.tile(i, N - 1).poly([m.P(0, 1, 0), m.P(1, 1, 0), m.P(1, 1, -.35), m.P(0, 1, -.35)], '#8b5a2b');
+      m.tile(N - 1, i).poly([m.P(1, 0, 0), m.P(1, 1, 0), m.P(1, 1, -.35), m.P(1, 0, -.35)], '#6b4423');
+    }
+    const boden = ws.boden || {};
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) bodenZeichnen(m.tile(x, y), boden[x + ',' + y] || 'gras', x, y);
+    const innen = (x, y) => x >= 0 && y >= 0 && x < N && y < N && INNEN.has(boden[x + ',' + y]);
+    const dinge = [];
+    Object.entries(ws.waende || {}).forEach(([k, id]) => {
+      const [x, y, d] = k.split(','); const X = +x, Y = +y;
+      if (X > N || Y > N || (d === 'n' && X >= N) || (d === 'w' && Y >= N)) return;
+      let hoch = opt.waende !== 'niedrig';
+      if (opt.waende === 'auto') { const hinten = d === 'n' ? innen(X, Y - 1) : innen(X - 1, Y); if (hinten && !innen(X, Y)) hoch = false; }
+      dinge.push({t: X + Y + .5, f: () => wandZeichnen(m, X, Y, d, id, hoch, ws)});
+    });
+    Object.entries(ws.feld || {}).forEach(([k, v]) => {
+      const [x, y] = k.split(',').map(Number);
+      if (x >= N || y >= N) return;
+      dinge.push({t: x + y + 1, f: () => {
+        if (opt.hand === k) { ctx.save(); ctx.globalAlpha = .45; objektZeichnen(m, x, y, v, w, ws, opt.p); ctx.restore(); }
+        else objektZeichnen(m, x, y, v, w, ws, opt.p);
+      }});
+    });
+    dinge.sort((a, b) => a.t - b.t).forEach(d => d.f());
+    const z = opt.markierung;
+    if (z && z.x >= 0 && z.y >= 0 && z.x < N && z.y < N) {
+      if (z.kante) { const [x, y, d] = z.kante.split(','); m.tile(+x, +y); m.L(d === 'n' ? [[0, 0, .02], [1, 0, .02]] : [[0, 0, .02], [0, 1, .02]], '#facc15', 4); }
+      else m.tile(z.x, z.y).poly([m.P(0, 0), m.P(1, 0), m.P(1, 1), m.P(0, 1)], 'rgba(255,255,255,.28)', '#ffffff', 2);
+    }
+    return {ox, oy, tw, th, N, W, H};
+  }
+  function miniBild(it, w, ws, p) {
+    const cv = document.createElement('canvas');
+    const W = 84, H = 80, dpr = Math.min(3, window.devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const s = it.kat === 'boden' ? 1.1 : (it.id === 'flutlicht' || it.id === 'silo') ? .62 : .82;
+    const m = maler(ctx, W / 2, it.kat === 'boden' ? 18 : H - TH * s - 6, s);
+    bodenZeichnen(m.tile(0, 0), it.kat === 'boden' ? it.id : 'gras', 0, 0);
+    if (it.kat === 'wand') { wandZeichnen(m, 0, 0, 'w', it.id, true, {waende: {}}); wandZeichnen(m, 0, 0, 'n', it.id, true, {waende: {}}); }
+    else if (it.kat !== 'boden') objektZeichnen(m, 0, 0, it.id, w, ws, p);
+    return cv;
+  }
+
+  /* Startpakete: damit die Welt nicht leer beginnt (gratis, beim Abreißen gibt es dafür keine Münzen) */
+  function startPaket(id, v) {
+    const b = {boden: {}, waende: {}, feld: {}};
+    const raum = (x0, y0, wd, ht, bo, wa) => {
+      for (let x = x0; x < x0 + wd; x++) for (let y = y0; y < y0 + ht; y++) b.boden[x + ',' + y] = bo;
+      for (let x = x0; x < x0 + wd; x++) { b.waende[x + ',' + y0 + ',n'] = wa; b.waende[x + ',' + (y0 + ht) + ',n'] = wa; }
+      for (let y = y0; y < y0 + ht; y++) { b.waende[x0 + ',' + y + ',w'] = wa; b.waende[(x0 + wd) + ',' + y + ',w'] = wa; }
+    };
+    const set = (art, liste) => liste.forEach(([k, v2]) => { b[art][k] = v2; });
+    if (id === 'hof') {
+      raum(1, 1, 4, 3, 'erde', 'zaun'); delete b.waende['3,4,n'];
+      raum(5, 5, 2, 2, 'stroh', 'stallbox'); b.waende['5,7,n'] = 'tuer';
+      set('boden', [['3,4', 'kies'], ['3,5', 'kies'], ['3,6', 'kies'], ['3,7', 'kies']]);
+      set('feld', [['1,1', 'heuballen'], ['4,1', 'trog'], ['6,5', 'krippe'], ['7,1', 'baum'], ['0,6', 'tanne'], ['1,6', 'busch']]);
+    } else if (id === 'sport') {
+      const bo = v === 'volleyball' ? 'sand' : 'rasen';
+      for (let x = 1; x <= 5; x++) for (let y = 0; y <= 7; y++) b.boden[x + ',' + y] = y === 4 && v !== 'volleyball' ? 'linie' : bo;
+      if (v === 'volleyball') { for (let x = 1; x <= 5; x++) b.feld[x + ',4'] = 'netz'; }
+      else set('feld', [['3,0', 'tor'], ['3,7', 'tor|2'], ['1,0', 'eckfahne'], ['5,0', 'eckfahne'], ['1,7', 'eckfahne'], ['5,7', 'eckfahne']]);
+      set('feld', [['7,2', 'tribuene|1'], ['7,3', 'tribuene|1'], ['7,4', 'tribuene|1'], ['7,5', 'tribuene|1'], ['0,3', 'ballnetz']]);
+    } else if (id === 'feuerwehr') {
+      raum(1, 1, 5, 4, 'beton', 'wand_ziegel'); b.waende['2,5,n'] = 'tuer'; b.waende['3,5,n'] = 'tuer'; b.waende['3,1,n'] = 'fenster';
+      set('feld', [['2,2', 'schlauch'], ['6,6', 'hydrant'], ['0,7', 'baum']]);
+    } else {
+      const wand = {haus: 'wand_weiss', restaurant: 'wand_gelb', gaming: 'wand_blau', creator: 'wand_rosa', atelier: 'wand_rosa', buch: 'wand_gruen'}[id] || 'wand_weiss';
+      raum(2, 1, 4, 3, 'parkett', wand); b.waende['3,4,n'] = 'tuer'; b.waende['4,1,n'] = 'fenster'; b.waende['2,2,w'] = 'fenster';
+      set('boden', [['3,4', 'weg'], ['3,5', 'weg'], ['3,6', 'weg'], ['3,7', 'weg']]);
+      const innen = {haus: [['5,1', 'bett'], ['2,1', 'zimmerpflanze'], ['2,3', 'sofa']], restaurant: [['2,1', 'esstisch'], ['4,1', 'esstisch'], ['5,3', 'theke']],
+        gaming: [['2,1', 'schreibtisch'], ['5,1', 'arcade'], ['2,3', 'sessel']], creator: [['3,2', 'stativ'], ['2,1', 'sofa'], ['5,1', 'ringlicht']],
+        atelier: [['3,2', 'staffelei'], ['2,1', 'regal'], ['5,1', 'zimmerpflanze']], buch: [['2,1', 'regal'], ['3,2', 'sessel'], ['4,2', 'stehlampe'], ['5,1', 'schreibtisch']]}[id] || [];
+      set('feld', innen.concat([['0,6', 'baum'], ['6,6', 'busch'], ['1,4', 'blumen'], ['4,6', 'blumen'], ['4,7', 'briefkasten']]));
+    }
+    return b;
+  }
+  function startPaketAnwenden(q, id) {
+    const s = q.welten[id];
+    s.boden = s.boden || {}; s.waende = s.waende || {}; s.feld = s.feld || {}; s.frei = s.frei || {};
+    if (s.bau) return;
+    const b = startPaket(id, s.v);
+    Object.entries(b.boden).forEach(([k, v]) => { if (!s.boden[k]) { s.boden[k] = v; s.frei['b:' + k] = 1; } });
+    Object.entries(b.waende).forEach(([k, v]) => { if (!s.waende[k]) { s.waende[k] = v; s.frei['w:' + k] = 1; } });
+    Object.entries(b.feld).forEach(([k, v]) => { if (!s.feld[k]) { s.feld[k] = v; s.frei['o:' + k] = 1; } });
+    s.bau = 1;
+  }
+
+  function weltBild(ws, w, p, breite) {
+    const cv = document.createElement('canvas');
+    feldZeichnen(cv, ws, w, {s: breite / (groesse(ws.s) * TW + 12), waende: 'auto', p});
+    return cv;
+  }
 
   function weltenSeite(ersteMal) {
     const p = P();
@@ -820,7 +1152,7 @@ const SW = (function () {
     const karte = id => {
       const w = WELT[id], ws = weltStand(p, id);
       return h('button', {class: 'sw-weltkachel' + (empf.includes(id) ? ' empf' : ''), type: 'button', onclick: () => weltSeite(id)},
-        h('span', {class: 'sw-weltkachel-ic'}, w.id === 'sport' && ws && ws.v ? w.varianten[ws.v][1] : w.i),
+        ws && ws.bau ? h('span', {class: 'sw-weltkachel-bild'}, weltBild(ws, w, p, 96)) : h('span', {class: 'sw-weltkachel-ic'}, w.id === 'sport' && ws && ws.v ? w.varianten[ws.v][1] : w.i),
         h('span', null, h('b', null, weltName(w, ws)), h('br'),
           h('span', {class: 'klein leise'}, ws ? 'Stufe ' + (ws.s + 1) + ': ' + w.stufen[ws.s] : 'noch nicht begonnen')),
         empf.includes(id) ? h('span', {class: 'sw-passt'}, 'passt zu dir') : null);
@@ -830,8 +1162,8 @@ const SW = (function () {
       h('div', {class: 'karte'},
         h('div', {class: 'sw-kopfzeile'}, h('h2', null, '🌍 Deine Welten'), muenzKnoten(p)),
         ersteMal ? h('div', {class: 'rueck gut'}, h('p', {class: 'rueck-titel'}, 'Willkommen! 🎉'),
-          h('p', null, 'Hier sind Welten, die zu deinen Interessen passen. Öffne eine, kauf die ersten Teile und richte sie ein. Neue Münzen bekommst du für richtige Antworten.')) : null,
-        h('p', {class: 'klein leise'}, 'In jeder Welt steigst du Stufe um Stufe auf. Dafür brauchst du Münzen und Lernpunkte (1 Lernpunkt pro richtiger Antwort). Mit jeder Stufe gibt es neue Teile und mehr Platz.'),
+          h('p', null, 'Hier sind Welten, die zu deinen Interessen passen. Öffne eine und bau los: Böden, Wände, Möbel, Tiere. Neue Münzen bekommst du für richtige Antworten.')) : null,
+        h('p', {class: 'klein leise'}, 'In jeder Welt baust du auf deinem eigenen Grundstück: ein Haus mit Garten, einen Stall, ein Stadion … Mit jeder Stufe wird das Grundstück größer und es gibt neue Teile. Zum Aufsteigen brauchst du Münzen und Lernpunkte (1 Lernpunkt pro richtiger Antwort).'),
         h('div', {class: 'sw-weltkacheln'}, reihe.map(karte)),
         h('div', {class: 'knopfreihe'},
           h('button', {class: 'knopf', type: 'button', onclick: () => ladenSeite()}, '🛍️ Laden für den Avatar'),
@@ -842,77 +1174,204 @@ const SW = (function () {
     const w = WELT[id];
     if (!w) { weltenSeite(); return; }
     aendern(p => { p.zuletztWelt = id; if (!p.welten[id]) p.welten[id] = {s: 0, inv: {}, feld: {}, v: null}; });
-    const wurzel = h('div');
-    let sel = null;
-    function zeichne() {
-      const p = P(), ws = p.welten[id];
-      if (w.varianten && !ws.v) {
-        fuelle(wurzel, zurueckKnopf('← Welten', () => weltenSeite()),
-          h('div', {class: 'karte'}, h('h2', null, w.i + ' ' + w.n), h('p', null, 'Welche Sportart willst du spielen?'),
-            h('div', {class: 'knopfreihe'}, Object.entries(w.varianten).map(([v, [n, i]]) =>
-              h('button', {class: 'knopf haupt', type: 'button', onclick: () => { aendern(q => { q.welten[id].v = v; }); zeichne(); }}, i + ' ' + n))),
-            h('p', {class: 'klein leise'}, 'Du kannst das später nicht mehr ändern.')));
-        return;
-      }
-      const g = feldGroesse(ws.s);
-      const zellen = [];
-      for (let y = 0; y < g.ze; y++) for (let x = 0; x < g.sp; x++) {
-        const key = x + ',' + y, tid = ws.feld[key], t = tid ? w.teile.find(z => z.id === tid) : null;
-        zellen.push(h('button', {class: 'sw-zelle' + (t ? ' voll' : '') + (sel && !t ? ' frei' : ''), type: 'button', 'aria-label': t ? t.n + ' (antippen zum Wegräumen)' : 'Leeres Feld',
-          onclick: () => {
-            if (t) { aendern(q => { const s = q.welten[id]; delete s.feld[key]; s.inv[tid] = (s.inv[tid] || 0) + 1; }); zeichne(); return; }
-            if (!sel) { toast('Wähle zuerst unten im Lager ein Teil aus.'); return; }
-            const rest = aendern(q => { const s = q.welten[id]; if (!s.inv[sel]) return 0; s.inv[sel]--; s.feld[key] = sel; if (!s.inv[sel]) delete s.inv[sel]; return s.inv[sel] || 0; });
-            if (!rest) sel = null;
-            zeichne();
-          }}, t ? teilIcon(w, t, ws) : ''));
-      }
-      const lager = Object.entries(ws.inv).filter(([, n]) => n > 0).map(([tid, n]) => {
-        const t = w.teile.find(z => z.id === tid);
-        if (!t) return null;
-        return h('button', {class: 'sw-lagerteil' + (sel === tid ? ' an' : ''), type: 'button', onclick: () => { sel = sel === tid ? null : tid; zeichne(); }},
-          h('span', {class: 'sw-lager-ic'}, teilIcon(w, t, ws)), t.n, h('span', {class: 'sw-anz'}, '×' + n));
+    const ws0 = P().welten[id];
+    if (w.varianten && !ws0.v) {
+      zeige(zurueckKnopf('← Welten', () => weltenSeite()),
+        h('div', {class: 'karte'}, h('h2', null, w.i + ' ' + w.n), h('p', null, 'Welche Sportart willst du spielen?'),
+          h('div', {class: 'knopfreihe'}, Object.entries(w.varianten).map(([v, [n, i]]) =>
+            h('button', {class: 'knopf haupt', type: 'button', onclick: () => { aendern(q => { q.welten[id].v = v; }); weltSeite(id); }}, i + ' ' + n))),
+          h('p', {class: 'klein leise'}, 'Du kannst das später nicht mehr ändern.')));
+      return;
+    }
+    aendern(q => startPaketAnwenden(q, id));
+    const Z = {kat: 'objekt', item: null, werkzeug: 'ansehen', zoom: 0, waende: 'auto', hand: null, mark: null};
+    const cv = h('canvas', {class: 'sw-cv', 'aria-label': 'Dein Grundstück'});
+    const buehne = h('div', {class: 'sw-buehne welt-' + id}, cv);
+    const muenzBox = h('span');
+    const stufeBox = h('div', {class: 'sw-stufe'});
+    const werkzeuge = h('div', {class: 'sw-werkzeuge'});
+    const ansicht = h('div', {class: 'sw-ansicht'});
+    const palette = h('div', {class: 'sw-palette'});
+    const hinweis = h('p', {class: 'klein sw-hinweis'});
+    const karriereBox = h('div');
+    let lage = null;
+    const ws = () => P().welten[id];
+    const zoomS = () => { const N = groesse(ws().s); const basis = Math.max(.25, (buehne.clientWidth - 8) / (N * TW + 12)); return basis * [1, 1.6, 2.4][Z.zoom]; };
+    function feld() { lage = feldZeichnen(cv, ws(), w, {s: zoomS(), waende: Z.waende, hand: Z.hand, markierung: Z.mark, p: P()}); cv.style.touchAction = Z.werkzeug === 'ansehen' ? 'auto' : 'none'; }
+    function geld() { fuelle(muenzBox, muenzKnoten()); }
+    const HINWEIS = {
+      ansehen: 'Wähle unten eine Kategorie und ein Teil aus, dann tippe aufs Grundstück. Gekauft wird beim Hinstellen.',
+      boden: 'Tippe auf Felder oder streiche darüber, um den Boden zu legen. „Gras“ macht den Boden wieder frei.',
+      wand: 'Tippe nahe an eine Feldkante – dort entsteht die Wand. Du kannst auch darüber streichen.',
+      objekt: 'Tippe auf ein freies Feld, um es hinzustellen.',
+      hand: 'Tippe auf ein Teil und dann auf ein freies Feld, um es zu verschieben (kostenlos).',
+      drehen: 'Tippe auf ein Teil, um es zu drehen.',
+      weg: 'Tippe auf Teile, Wände oder Böden zum Abreißen. Du bekommst die Münzen zurück.'
+    };
+    function leisten() {
+      const p = P(), s = ws();
+      const kats = [['boden', '🟩 Böden'], ['wand', '🧱 Wände & Zäune'], ['objekt', '🪑 Möbel & Garten'], ['figur', '🐾 Tiere & Figuren'], ['deko', '✨ Deko']]
+        .filter(([k]) => katalog(w, k).length);
+      const lagerListe = Object.entries(s.inv || {}).filter(([, n]) => n > 0);
+      if (lagerListe.length) kats.push(['lager', '📦 Lager']);
+      const tool = (wz, t) => h('button', {class: 'reiter-k' + (Z.werkzeug === wz ? ' an' : ''), type: 'button', onclick: () => { Z.werkzeug = wz; Z.item = null; Z.hand = null; Z.mark = null; leisten(); feld(); }}, t);
+      fuelle(werkzeuge,
+        kats.map(([k, t]) => h('button', {class: 'reiter-k' + (Z.kat === k && Z.werkzeug !== 'hand' && Z.werkzeug !== 'drehen' && Z.werkzeug !== 'weg' ? ' an' : ''), type: 'button',
+          onclick: () => { Z.kat = k; if (Z.werkzeug !== 'ansehen' && !Z.item) Z.werkzeug = 'ansehen'; leisten(); }}, t)),
+        h('span', {class: 'sw-trenner'}),
+        tool('hand', '✋ Verschieben'), tool('drehen', '↻ Drehen'), tool('weg', '🗑️ Abreißen'));
+      const liste = Z.kat === 'lager'
+        ? lagerListe.map(([tid, n]) => Object.assign({}, teilInfo(tid, w), {lager: n})).filter(x => x.id)
+        : katalog(w, Z.kat).slice().sort((a, b) => (a.ab - b.ab) || (a.p - b.p));
+      fuelle(palette, liste.map(it => {
+        const zu = !it.lager && it.ab > s.s;
+        const an = Z.item === it.id;
+        return h('button', {class: 'sw-item' + (an ? ' an' : '') + (zu ? ' zu' : ''), type: 'button', disabled: zu, title: it.n,
+          onclick: () => { Z.item = an ? null : it.id; Z.itemLager = !!it.lager; Z.werkzeug = Z.item ? (it.kat === 'boden' ? 'boden' : it.kat === 'wand' ? 'wand' : 'objekt') : 'ansehen'; Z.hand = null; leisten(); feld(); }},
+          miniBild(it, w, s, p),
+          h('span', {class: 'sw-item-name'}, it.n),
+          h('span', {class: 'sw-item-preis'}, zu ? '🔒 ab Stufe ' + (it.ab + 1) : it.lager ? '×' + it.lager + ' im Lager' : it.p ? '🪙 ' + it.p : 'gratis'));
+      }));
+      hinweis.textContent = (Z.werkzeug === 'hand' && Z.hand ? 'Jetzt auf ein freies Feld tippen. ' : '') + HINWEIS[Z.werkzeug];
+      fuelle(ansicht,
+        h('button', {class: 'knopf mini', type: 'button', disabled: Z.zoom === 0, 'aria-label': 'Verkleinern', onclick: () => { Z.zoom--; feld(); leisten(); mitte(); }}, '➖'),
+        h('button', {class: 'knopf mini', type: 'button', disabled: Z.zoom === 2, 'aria-label': 'Vergrößern', onclick: () => { Z.zoom++; feld(); leisten(); mitte(); }}, '➕'),
+        h('button', {class: 'knopf mini', type: 'button', onclick: () => { Z.waende = {auto: 'niedrig', niedrig: 'hoch', hoch: 'auto'}[Z.waende]; feld(); leisten(); }},
+          '🧱 Wände: ' + {auto: 'automatisch', niedrig: 'niedrig', hoch: 'hoch'}[Z.waende]),
+        Z.werkzeug !== 'ansehen' ? h('button', {class: 'knopf mini', type: 'button', onclick: () => { Z.werkzeug = 'ansehen'; Z.item = null; Z.hand = null; Z.mark = null; leisten(); feld(); }}, '✔ Fertig') : null);
+      fuelle(stufeBox, 'Stufe ' + (s.s + 1) + ' von ' + w.stufen.length + ': ', h('b', null, w.stufen[s.s]), h('span', {class: 'leise'}, ' · Grundstück ' + groesse(s.s) + ' × ' + groesse(s.s)));
+      geld();
+    }
+    function mitte() { buehne.scrollLeft = Math.max(0, (buehne.scrollWidth - buehne.clientWidth) / 2); buehne.scrollTop = Math.max(0, (buehne.scrollHeight - buehne.clientHeight) / 2); }
+    function ziel(ev) {
+      const r = cv.getBoundingClientRect();
+      const a = (ev.clientX - r.left - lage.ox) / (lage.tw / 2), b = (ev.clientY - r.top - lage.oy) / (lage.th / 2);
+      const X = (a + b) / 2, Y = (b - a) / 2, x = Math.floor(X), y = Math.floor(Y), fx = X - x, fy = Y - y;
+      const k = [[fy, x + ',' + y + ',n'], [1 - fy, x + ',' + (y + 1) + ',n'], [fx, x + ',' + y + ',w'], [1 - fx, (x + 1) + ',' + y + ',w']].sort((p, q) => p[0] - q[0])[0];
+      return {x, y, kante: k[1], abstand: k[0], drin: x >= 0 && y >= 0 && x < lage.N && y < lage.N};
+    }
+    function kanteGueltig(k) { const [x, y, d] = k.split(','); const N = lage.N; return d === 'n' ? (+x >= 0 && +x < N && +y >= 0 && +y <= N) : (+y >= 0 && +y < N && +x >= 0 && +x <= N); }
+    let meldungZeit = 0;
+    function melden(t) { const j = Date.now(); if (j - meldungZeit > 1500) { toast(t); meldungZeit = j; } }
+    function preis(id) { const it = teilInfo(id, w); return it ? it.p : 0; }
+    /* führt eine Bauaktion aus; gibt true zurück, wenn sich etwas geändert hat */
+    function bauen(t, erst) {
+      const k = t.x + ',' + t.y;
+      let msg = null;
+      const ok = aendern(q => {
+        const s = q.welten[id]; s.frei = s.frei || {}; s.boden = s.boden || {}; s.waende = s.waende || {};
+        const erstatten = (art, key, idAlt) => { if (s.frei[art + ':' + key]) { delete s.frei[art + ':' + key]; return 0; } return preis(idAlt); };
+        if (Z.werkzeug === 'boden' && Z.item) {
+          if (!t.drin) return false;
+          const alt = s.boden[k] || 'gras'; if (alt === Z.item) return false;
+          const zur = alt === 'gras' ? 0 : (s.frei['b:' + k] ? 0 : preis(alt)), kost = preis(Z.item);
+          if (q.muenzen + zur < kost) { msg = '🪙 Nicht genug Münzen.'; return false; }
+          q.muenzen += zur - kost; delete s.frei['b:' + k];
+          if (Z.item === 'gras') delete s.boden[k]; else s.boden[k] = Z.item;
+          return true;
+        }
+        if (Z.werkzeug === 'wand' && Z.item) {
+          if (!kanteGueltig(t.kante)) return false;
+          const alt = s.waende[t.kante]; if (alt === Z.item) return false;
+          const zur = !alt || s.frei['w:' + t.kante] ? 0 : preis(alt), kost = preis(Z.item);
+          if (q.muenzen + zur < kost) { msg = '🪙 Nicht genug Münzen.'; return false; }
+          q.muenzen += zur - kost; s.waende[t.kante] = Z.item; delete s.frei['w:' + t.kante];
+          return true;
+        }
+        if (Z.werkzeug === 'objekt' && Z.item && erst) {
+          if (!t.drin) return false;
+          if (s.feld[k]) { msg = 'Hier steht schon etwas. Mit ✋ verschieben oder 🗑️ abreißen.'; return false; }
+          if (Z.itemLager) {
+            const lid = Z.item;
+            if (!s.inv || !s.inv[lid]) return false;
+            s.inv[lid]--; s.feld[k] = lid; s.frei['o:' + k] = 1;
+            if (!s.inv[lid]) { delete s.inv[lid]; Z.item = null; Z.werkzeug = 'ansehen'; Z.kat = 'objekt'; }
+            return true;
+          }
+          const kost = preis(Z.item);
+          if (q.muenzen < kost) { msg = '🪙 Nicht genug Münzen – noch ' + (kost - q.muenzen) + ' fehlen.'; return false; }
+          q.muenzen -= kost; s.feld[k] = Z.item;
+          return true;
+        }
+        if (Z.werkzeug === 'drehen' && erst) {
+          if (!s.feld[k]) return false;
+          const [i, r] = String(s.feld[k]).split('|'); const nr = ((+r || 0) + 1) % 4;
+          s.feld[k] = nr ? i + '|' + nr : i; return true;
+        }
+        if (Z.werkzeug === 'hand' && erst) {
+          if (!Z.hand) { if (!t.drin || !s.feld[k]) return false; Z.hand = k; return true; }
+          if (!t.drin) return false;
+          if (Z.hand === k) { Z.hand = null; return true; }
+          if (s.feld[k]) { msg = 'Dieses Feld ist besetzt.'; return false; }
+          s.feld[k] = s.feld[Z.hand]; delete s.feld[Z.hand];
+          if (s.frei['o:' + Z.hand]) { delete s.frei['o:' + Z.hand]; s.frei['o:' + k] = 1; }
+          Z.hand = null; return true;
+        }
+        if (Z.werkzeug === 'weg') {
+          if (t.drin && s.feld[k]) { const v = String(s.feld[k]).split('|')[0]; q.muenzen += erstatten('o', k, v); delete s.feld[k]; return true; }
+          if (t.abstand < .22 && s.waende[t.kante]) { q.muenzen += erstatten('w', t.kante, s.waende[t.kante]); delete s.waende[t.kante]; return true; }
+          if (t.drin && s.boden[k]) { q.muenzen += erstatten('b', k, s.boden[k]); delete s.boden[k]; return true; }
+          return false;
+        }
+        return false;
       });
-      const naechste = ws.s + 1 < w.stufen.length ? ws.s + 1 : null;
+      if (msg) melden(msg);
+      return ok;
+    }
+    let druck = false, letzte = null, rahmen = 0;
+    const ziehbar = () => Z.werkzeug === 'boden' || Z.werkzeug === 'wand' || Z.werkzeug === 'weg';
+    cv.addEventListener('pointerdown', ev => {
+      if (Z.werkzeug === 'ansehen' || !lage) return;
+      ev.preventDefault();
+      try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* egal */ }
+      druck = true;
+      const t = ziel(ev); letzte = Z.werkzeug === 'wand' ? t.kante : t.x + ',' + t.y;
+      if (bauen(t, true)) { feld(); leisten(); }
+    });
+    cv.addEventListener('pointermove', ev => {
+      if (!lage || Z.werkzeug === 'ansehen') return;
+      const t = ziel(ev);
+      if (ev.pointerType === 'mouse') {
+        const neu = Z.werkzeug === 'wand' ? {x: t.x, y: t.y, kante: t.kante} : {x: t.x, y: t.y};
+        if (!Z.mark || Z.mark.x !== neu.x || Z.mark.y !== neu.y || Z.mark.kante !== neu.kante) { Z.mark = neu; if (!rahmen) rahmen = requestAnimationFrame(() => { rahmen = 0; feld(); }); }
+      }
+      if (!druck || !ziehbar()) return;
+      const key = Z.werkzeug === 'wand' ? t.kante : t.x + ',' + t.y;
+      if (key === letzte) return;
+      letzte = key;
+      if (bauen(t, false)) { feld(); geld(); }
+    });
+    const los = () => { if (druck) { druck = false; leisten(); } };
+    cv.addEventListener('pointerup', los); cv.addEventListener('pointercancel', los);
+    cv.addEventListener('pointerleave', () => { if (Z.mark) { Z.mark = null; feld(); } });
+    function karriere() {
+      const p = P(), s = ws();
+      const naechste = s.s + 1 < w.stufen.length ? s.s + 1 : null;
       const kosten = naechste != null ? KOSTEN[naechste] : 0, lern = naechste != null ? LERN[naechste] : 0;
       const kann = naechste != null && p.muenzen >= kosten && p.lern >= lern;
       const balken = (hat, soll) => h('div', {class: 'xp dunkel'}, h('div', {style: 'width:' + Math.min(100, Math.round(100 * hat / Math.max(1, soll))) + '%'}));
-      const karriere = naechste == null
-        ? h('div', {class: 'rueck gut'}, h('p', {class: 'rueck-titel'}, '👑 Höchste Stufe erreicht!'), h('p', null, 'Du bist ganz oben angekommen. Richte deine Welt weiter ein oder starte eine zweite Welt.'))
+      fuelle(karriereBox, naechste == null
+        ? h('div', {class: 'rueck gut'}, h('p', {class: 'rueck-titel'}, '👑 Höchste Stufe erreicht!'), h('p', null, 'Du bist ganz oben angekommen. Bau weiter oder starte eine zweite Welt.'))
         : h('div', {class: 'sw-karriere'},
           h('b', null, '⬆️ Nächste Stufe: ' + w.stufen[naechste]),
+          h('div', {class: 'klein leise'}, 'Dann wird dein Grundstück ' + groesse(naechste) + ' × ' + groesse(naechste) + ' groß, und es gibt neue Teile.'),
           h('div', {class: 'klein'}, '🪙 Münzen: ' + zahl(Math.min(p.muenzen, kosten)) + ' von ' + zahl(kosten)), balken(p.muenzen, kosten),
           h('div', {class: 'klein'}, '📘 Lernpunkte: ' + zahl(Math.min(p.lern, lern)) + ' von ' + zahl(lern)), balken(p.lern, lern),
           h('button', {class: 'knopf' + (kann ? ' haupt' : ''), type: 'button', disabled: !kann, onclick: () => {
-            const ok = aendern(q => { const s = q.welten[id]; if (s.s !== ws.s || q.muenzen < kosten || q.lern < lern) return false; q.muenzen -= kosten; s.s = naechste; return true; });
+            const ok = aendern(q => { const t = q.welten[id]; if (t.s !== s.s || q.muenzen < kosten || q.lern < lern) return false; q.muenzen -= kosten; t.s = naechste; return true; });
             if (ok) { konfetti(90); ton('sieg'); toast('🎉 Aufgestiegen: ' + w.stufen[naechste] + '!'); }
-            zeichne(); }}, kann ? 'Aufsteigen für 🪙 ' + kosten : 'Noch nicht genug'),
-          !kann ? h('p', {class: 'klein leise'}, p.lern < lern ? 'Lernpunkte bekommst du für richtige Antworten in den Übungen.' : 'Sammle noch Münzen mit richtigen Antworten.') : null);
-      const waren = w.teile.map(t => {
-        const offen = t.ab <= ws.s;
-        return h('div', {class: 'sw-teil' + (offen ? '' : ' zu')},
-          h('span', {class: 'sw-teil-ic'}, offen ? teilIcon(w, t, ws) : '🔒'),
-          h('span', {class: 'sw-teil-name'}, t.n, h('br'), h('span', {class: 'klein leise'}, offen ? '🪙 ' + t.p : 'ab Stufe ' + (t.ab + 1) + ': ' + w.stufen[t.ab])),
-          offen ? h('button', {class: 'knopf mini haupt', type: 'button', disabled: p.muenzen < t.p, onclick: () => {
-            const ok = aendern(q => { if (q.muenzen < t.p) return false; q.muenzen -= t.p; const s = q.welten[id]; s.inv[t.id] = (s.inv[t.id] || 0) + 1; return true; });
-            if (ok) { ton('gut'); sel = t.id; toast('✓ ' + t.n + ' gekauft – tippe jetzt auf ein freies Feld.'); }
-            zeichne(); }}, 'Kaufen') : null);
-      });
-      const platz = Object.keys(ws.feld).length, alle = g.sp * g.ze;
-      fuelle(wurzel,
-        zurueckKnopf('← Welten', () => weltenSeite()),
-        h('div', {class: 'karte sw-welt welt-' + id},
-          h('div', {class: 'sw-kopfzeile'}, h('h2', null, (w.id === 'sport' ? w.varianten[ws.v][1] : w.i) + ' ' + weltName(w, ws)), muenzKnoten(p)),
-          h('div', {class: 'sw-stufe'}, 'Stufe ' + (ws.s + 1) + ' von ' + w.stufen.length + ': ', h('b', null, w.stufen[ws.s])),
-          h('div', {class: 'sw-feld', style: 'grid-template-columns:repeat(' + g.sp + ',1fr)'}, zellen),
-          h('p', {class: 'klein leise'}, sel ? '👉 Tippe auf ein freies Feld, um es hinzustellen.' : platz ? 'Tippe auf ein Teil im Feld, um es zurück ins Lager zu legen. (' + platz + ' von ' + alle + ' Feldern belegt)' : w.text),
-          h('h3', null, '📦 Lager'),
-          lager.filter(Boolean).length ? h('div', {class: 'sw-lager'}, lager) : h('p', {class: 'klein leise'}, 'Noch leer. Kauf unten Teile für deine Welt.')),
-        h('div', {class: 'karte'}, h('h3', {style: 'margin-top:0'}, '🏅 Karriere'), karriere),
-        h('div', {class: 'karte'}, h('h3', {style: 'margin-top:0'}, '🛒 Teile kaufen'), h('div', {class: 'sw-teile'}, waren)));
+            leisten(); feld(); karriere(); }}, kann ? 'Aufsteigen für 🪙 ' + kosten : 'Noch nicht genug'),
+          !kann ? h('p', {class: 'klein leise'}, p.lern < lern ? 'Lernpunkte bekommst du für richtige Antworten in den Übungen.' : 'Sammle noch Münzen mit richtigen Antworten.') : null));
     }
-    zeichne();
-    zeige(wurzel);
+    const wsJetzt = ws();
+    zeige(
+      zurueckKnopf('← Welten', () => weltenSeite()),
+      h('div', {class: 'karte sw-welt'},
+        h('div', {class: 'sw-kopfzeile'}, h('h2', null, (w.id === 'sport' ? w.varianten[wsJetzt.v][1] : w.i) + ' ' + weltName(w, wsJetzt)), muenzBox),
+        stufeBox, buehne, ansicht, hinweis, werkzeuge, palette),
+      h('div', {class: 'karte'}, h('h3', {style: 'margin-top:0'}, '🏅 Karriere'), karriereBox));
+    leisten(); feld(); karriere();
+    requestAnimationFrame(() => { feld(); mitte(); });
   }
 
   /* ---------- Spielstand sichern und laden ---------- */
@@ -1141,18 +1600,23 @@ const SW = (function () {
 .sw-weltkachel-ic{font-size:2.1rem;width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:var(--flaeche);flex:none}
 .sw-weltkachel .sw-passt{left:auto;right:12px;transform:none}
 .sw-stufe{background:var(--flaeche);border-radius:12px;padding:6px 12px;margin:4px 0 12px;display:inline-block}
-.sw-feld{display:grid;gap:4px;padding:8px;border-radius:18px;background:linear-gradient(160deg,#bbf7d0,#86efac);max-width:560px}
-.welt-sport .sw-feld{background:repeating-linear-gradient(90deg,#22c55e 0 34px,#16a34a 34px 68px)}
-.welt-creator .sw-feld{background:linear-gradient(160deg,#312e81,#7c3aed)}
-.welt-atelier .sw-feld{background:linear-gradient(160deg,#fce7f3,#fbcfe8)}
-.welt-buch .sw-feld{background:linear-gradient(160deg,#fef3c7,#fde68a)}
-.welt-gaming .sw-feld{background:linear-gradient(160deg,#0f172a,#1e1b4b)}
-.welt-restaurant .sw-feld{background:repeating-conic-gradient(#fff 0 25%,#fecaca 0 50%) 0 0/40px 40px}
-.welt-haus .sw-feld{background:linear-gradient(160deg,#e0f2fe,#fef9c3)}
-.welt-feuerwehr .sw-feld{background:linear-gradient(160deg,#fee2e2,#fecaca)}
-.sw-zelle{aspect-ratio:1;border:0;border-radius:10px;background:rgba(255,255,255,.28);font-size:clamp(1.1rem,5.4vw,1.9rem);cursor:pointer;padding:0;display:grid;place-items:center;min-width:0}
-.sw-zelle.voll{background:rgba(255,255,255,.12)}
-.sw-zelle.frei{background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 2px rgba(255,255,255,.9);animation:puls 1.4s ease-in-out infinite}
+.sw-buehne{overflow:auto;border-radius:18px;background:linear-gradient(180deg,#bfe3ff,#e8f6ff 70%);max-height:72vh;-webkit-overflow-scrolling:touch;margin:6px 0}
+.welt-gaming.sw-buehne,.welt-creator.sw-buehne{background:linear-gradient(180deg,#312e81,#6d28d9)}
+.welt-feuerwehr.sw-buehne{background:linear-gradient(180deg,#fed7aa,#fff7ed)}
+.welt-sport.sw-buehne{background:linear-gradient(180deg,#a5d8ff,#e7f5ff)}
+.sw-cv{display:block;margin:0 auto}
+.sw-ansicht{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.sw-hinweis{background:var(--flaeche);border-radius:12px;padding:6px 10px;margin:6px 0}
+.sw-werkzeuge{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px;align-items:center}
+.sw-trenner{flex:0 0 1px;align-self:stretch;background:var(--rand);margin:0 2px}
+.sw-palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.sw-item{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--rand);border-bottom-width:4px;background:var(--karte2);border-radius:14px;padding:4px 4px 6px;cursor:pointer;min-width:0;color:inherit}
+.sw-item.an{border-color:var(--haupt);box-shadow:0 0 0 3px var(--haupt);background:var(--flaeche)}
+.sw-item.zu{opacity:.5;cursor:default}
+.sw-item-name{font-weight:800;font-size:.8rem;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.sw-item-preis{font-size:.75rem;color:var(--leise);font-weight:700}
+.sw-weltkachel-bild{width:96px;flex:none;display:grid;place-items:center;border-radius:12px;background:linear-gradient(180deg,#bfe3ff,#e8f6ff)}
+.sw-weltkachel-bild canvas{display:block}
 .sw-lager{display:flex;flex-wrap:wrap;gap:8px}
 .sw-lagerteil{display:flex;align-items:center;gap:6px;border:2px solid var(--rand);background:var(--karte2);border-radius:14px;padding:6px 10px;cursor:pointer;font-weight:700;font-size:.92rem}
 .sw-lagerteil.an{border-color:var(--haupt);box-shadow:0 0 0 3px var(--haupt)}
@@ -3420,7 +3884,7 @@ const STUFEN = [
 ];
 const STUFE = {}; STUFEN.forEach(s => { STUFE[s.k] = s; });
 const RUNDE = 10;
-const VERSION = '3.0';
+const VERSION = '3.1';
 const VERSION_DATUM = '12.12.2026';
 const ONLINE_ADRESSE = 'https://deutsch-ueben.github.io/wortarena/';
 const KEY = 'sprachspiel-fortschritt-v1';
