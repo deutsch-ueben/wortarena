@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#7c3aed">
+<meta name="theme-color" content="#111827">
 <meta name="description" content="Wortarena: Rechtschreibung, Grammatik, Wortschatz, literarische Gattungen und Literaturgeschichte spielerisch üben – allein, im Duell oder als Challenge. Ohne Anmeldung.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_AT">
@@ -24,25 +24,25 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{
-  --bg:#f3f0ff;--blob1:rgba(124,58,237,.16);--blob2:rgba(236,72,153,.14);--blob3:rgba(6,182,212,.12);
-  --karte:#ffffff;--karte2:#faf8ff;--text:#1d1838;--leise:#67628a;--rand:#e2dcf7;--flaeche:#efebfc;
-  --haupt:#7c3aed;--haupt2:#ec4899;--haupt-text:#ffffff;
+  --bg:#f2f4f8;--blob1:rgba(79,70,229,.09);--blob2:rgba(8,145,178,.08);--blob3:rgba(15,23,42,.03);
+  --karte:#ffffff;--karte2:#f8fafc;--text:#0f172a;--leise:#5b6477;--rand:#e2e8f0;--flaeche:#eef2f7;
+  --haupt:#4f46e5;--haupt2:#0891b2;--haupt-text:#ffffff;
   --rs:#2563eb;--rs2:#06b6d4;--gr:#059669;--gr2:#84cc16;--ws:#ea580c;--ws2:#f43f5e;--gat:#be185d;--gat2:#f472b6;--lg:#4f46e5;--lg2:#8b5cf6;
   --ok:#0b8f4d;--okbg:#e2f8eb;--nok:#e11d48;--nokbg:#ffe7ee;--gold:#f59e0b;
-  --schatten:0 8px 28px rgba(76,48,160,.12);--kante:rgba(76,48,160,.18);
+  --schatten:0 6px 20px rgba(15,23,42,.08);--kante:rgba(15,23,42,.14);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0f0b20;--blob1:rgba(124,58,237,.28);--blob2:rgba(236,72,153,.18);--blob3:rgba(6,182,212,.14);
-    --karte:#1b1636;--karte2:#211b42;--text:#f2efff;--leise:#aba5cf;--rand:#342b5e;--flaeche:#2a2252;
-    --haupt:#8b5cf6;--haupt2:#ec4899;--rs:#60a5fa;--rs2:#22d3ee;--gr:#34d399;--gr2:#a3e635;--ws:#fb923c;--ws2:#fb7185;--gat:#f472b6;--gat2:#fda4af;--lg:#818cf8;--lg2:#c4b5fd;
+    --bg:#0a0e1a;--blob1:rgba(79,70,229,.2);--blob2:rgba(8,145,178,.13);--blob3:rgba(15,23,42,0);
+    --karte:#121826;--karte2:#171f30;--text:#e6ebf5;--leise:#98a2b8;--rand:#253047;--flaeche:#1b2336;
+    --haupt:#6366f1;--haupt2:#06b6d4;--rs:#60a5fa;--rs2:#22d3ee;--gr:#34d399;--gr2:#a3e635;--ws:#fb923c;--ws2:#fb7185;--gat:#f472b6;--gat2:#fda4af;--lg:#818cf8;--lg2:#c4b5fd;
     --ok:#4ade80;--okbg:#10301f;--nok:#fb7185;--nokbg:#3b1328;--gold:#fbbf24;--schatten:0 8px 28px rgba(0,0,0,.4);--kante:rgba(0,0,0,.45);
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0f0b20;--blob1:rgba(124,58,237,.28);--blob2:rgba(236,72,153,.18);--blob3:rgba(6,182,212,.14);
-  --karte:#1b1636;--karte2:#211b42;--text:#f2efff;--leise:#aba5cf;--rand:#342b5e;--flaeche:#2a2252;
-  --haupt:#8b5cf6;--haupt2:#ec4899;--rs:#60a5fa;--rs2:#22d3ee;--gr:#34d399;--gr2:#a3e635;--ws:#fb923c;--ws2:#fb7185;--gat:#f472b6;--gat2:#fda4af;--lg:#818cf8;--lg2:#c4b5fd;
+  --bg:#0a0e1a;--blob1:rgba(79,70,229,.2);--blob2:rgba(8,145,178,.13);--blob3:rgba(15,23,42,0);
+  --karte:#121826;--karte2:#171f30;--text:#e6ebf5;--leise:#98a2b8;--rand:#253047;--flaeche:#1b2336;
+  --haupt:#6366f1;--haupt2:#06b6d4;--rs:#60a5fa;--rs2:#22d3ee;--gr:#34d399;--gr2:#a3e635;--ws:#fb923c;--ws2:#fb7185;--gat:#f472b6;--gat2:#fda4af;--lg:#818cf8;--lg2:#c4b5fd;
   --ok:#4ade80;--okbg:#10301f;--nok:#fb7185;--nokbg:#3b1328;--gold:#fbbf24;--schatten:0 8px 28px rgba(0,0,0,.4);--kante:rgba(0,0,0,.45);
 }
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
@@ -61,22 +61,22 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--haupt2);outline-offset:2px}
 
 /* Knöpfe */
-.knopf{border:2px solid var(--rand);border-bottom-width:4px;border-radius:14px;padding:11px 18px;font-weight:800;cursor:pointer;background:var(--karte);color:var(--text);min-height:48px;transition:transform .08s,filter .15s}
+.knopf{border:1px solid var(--rand);border-radius:12px;padding:11px 18px;font-weight:800;cursor:pointer;background:var(--karte);color:var(--text);min-height:48px;transition:transform .08s,filter .15s}
 .knopf:hover:not(:disabled){filter:brightness(1.04);transform:translateY(-1px)}
-.knopf:active:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
-.knopf.haupt{border:0;border-bottom:4px solid rgba(0,0,0,.18);background:linear-gradient(135deg,var(--haupt),var(--haupt2));color:#fff;box-shadow:0 6px 18px rgba(124,58,237,.35)}
-.knopf.mini{padding:6px 12px;min-height:38px;font-size:.92rem;border-bottom-width:3px}
+.knopf:active:not(:disabled){transform:translateY(1px)}
+.knopf.haupt{border:0;background:linear-gradient(135deg,var(--haupt),var(--haupt2));color:#fff;box-shadow:0 4px 14px rgba(79,70,229,.28)}
+.knopf.mini{padding:6px 12px;min-height:38px;font-size:.92rem}
 .knopf:disabled{opacity:.45;cursor:default}
 .knopfreihe{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 .knopfreihe .knopf{flex:1 1 200px}
 
 /* Kopfbereich mit Avatar und Level */
-.hero{display:flex;align-items:center;gap:14px;padding:16px 16px 14px;border-radius:26px;background:linear-gradient(135deg,var(--haupt),var(--haupt2));color:#fff;box-shadow:0 12px 30px rgba(124,58,237,.35);margin:4px 0 14px;position:relative;overflow:hidden}
-.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
-.hero::before{width:180px;height:180px;right:-60px;top:-70px}
-.hero::after{width:90px;height:90px;right:80px;bottom:-55px}
+.hero{display:flex;align-items:center;gap:14px;padding:16px 16px 14px;border-radius:20px;background:linear-gradient(135deg,#1e1b4b 0%,#111827 55%,#083344 100%);color:#fff;box-shadow:0 10px 28px rgba(15,23,42,.28);border:1px solid rgba(255,255,255,.08);margin:4px 0 14px;position:relative;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.hero::before{width:220px;height:220px;right:-80px;top:-110px;background:radial-gradient(circle,rgba(99,102,241,.45),transparent 70%)}
+.hero::after{width:180px;height:180px;left:-70px;bottom:-110px;background:radial-gradient(circle,rgba(6,182,212,.3),transparent 70%)}
 .avatar{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:2.2rem;border:3px solid rgba(255,255,255,.7);cursor:pointer;flex:none;position:relative;z-index:1;transition:transform .15s}
-.avatar:hover{transform:scale(1.07) rotate(-4deg)}
+.avatar:hover{transform:scale(1.04)}
 .hero-text{flex:1;min-width:0;position:relative;z-index:1}
 .hero-zeile{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .schalter{display:flex;gap:6px;flex:none}
@@ -85,7 +85,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .unterzeile{font-size:.78rem;font-weight:700;opacity:.88;letter-spacing:.02em}
 .lvl{font-weight:800;font-size:.98rem;margin-top:6px}
 .xp{height:12px;background:rgba(255,255,255,.28);border-radius:99px;overflow:hidden;margin-top:6px}
-.xp div{height:100%;background:#fff;border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.xp div{height:100%;background:linear-gradient(90deg,#818cf8,#22d3ee);border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
 .xp.dunkel{background:var(--flaeche)}
 .xp.dunkel div{background:linear-gradient(90deg,var(--haupt),var(--haupt2))}
 .xp-text{font-size:.82rem;opacity:.92;margin-top:4px}
@@ -101,14 +101,14 @@ button.stat{cursor:pointer}
 
 /* Große Aktionskacheln */
 .aktionen{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 16px}
-.aktion{border:0;border-bottom:4px solid rgba(0,0,0,.2);border-radius:20px;padding:14px 8px 12px;color:#fff;font-weight:850;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;box-shadow:var(--schatten);transition:transform .1s;text-align:center;line-height:1.2;font-size:.98rem}
-.aktion:hover{transform:translateY(-2px) rotate(-.5deg)}
-.aktion:active{transform:translateY(2px);border-bottom-width:2px}
+.aktion{border:0;border-radius:16px;padding:14px 8px 12px;color:#fff;font-weight:850;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;box-shadow:var(--schatten);transition:transform .1s;text-align:center;line-height:1.2;font-size:.98rem}
+.aktion:hover{transform:translateY(-2px)}
+.aktion:active{transform:translateY(1px)}
 .aktion .ai{font-size:1.9rem}
 .aktion small{font-weight:600;opacity:.9;font-size:.78rem}
-.a-duell{background:linear-gradient(135deg,#f43f5e,#f97316)}
-.a-code{background:linear-gradient(135deg,#0ea5e9,#14b8a6)}
-.a-mix{background:linear-gradient(135deg,#8b5cf6,#d946ef)}
+.a-duell{background:linear-gradient(135deg,#be123c,#ea580c)}
+.a-code{background:linear-gradient(135deg,#0369a1,#0d9488)}
+.a-mix{background:linear-gradient(135deg,#4338ca,#7c3aed)}
 
 /* Karten und Welten */
 .karte{background:var(--karte);border-radius:22px;padding:18px;box-shadow:var(--schatten);margin:14px 0;border:1px solid var(--rand);position:relative}
@@ -205,7 +205,7 @@ button.stat{cursor:pointer}
 .vchip.ok{background:var(--okbg);color:var(--ok)}
 .vchip.nein{background:var(--nokbg);color:var(--nok)}
 .eingabe{font:inherit;font-size:1.2rem;padding:12px 14px;border-radius:14px;border:2px solid var(--rand);background:var(--karte2);color:var(--text);width:100%}
-.eingabe:focus{outline:none;border-color:var(--haupt);box-shadow:0 0 0 4px rgba(124,58,237,.18)}
+.eingabe:focus{outline:none;border-color:var(--haupt);box-shadow:0 0 0 4px rgba(79,70,229,.18)}
 .code-eingabe{font-family:ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.05em}
 select.eingabe{font-size:1rem}
 .tipp{font-size:.92rem;color:var(--leise);margin:2px 0 10px}
@@ -276,7 +276,7 @@ select.eingabe{font-size:1rem}
 .zuletzt{display:flex;flex-direction:column;gap:8px}
 .zuletzt .knopf{text-align:left;display:flex;align-items:center;gap:10px}
 .zuletzt .knopf small{color:var(--leise);font-weight:600;margin-left:auto}
-.a-heft{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.a-heft{background:linear-gradient(135deg,#b45309,#dc2626)}
 .heftliste{list-style:none;padding:0;margin:8px 0}
 .heftliste li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:10px;background:var(--karte2);margin:5px 0}
 .linkbox{background:var(--flaeche);border-radius:16px;padding:10px 14px;margin:16px 0 4px;font-size:.92rem}
@@ -409,6 +409,19 @@ details.klasse summary{cursor:pointer}
 const SW = (function () {
   'use strict';
   const PKEY = 'deutsch-ueben-profil-v1';
+  /* Gemeinsamer Schülercode für Wortarena und Federleicht (gleiche Adresse → gleicher Speicher).
+     Wert: Code, „-“ = bewusst entfernt, fehlt = noch nie abgeglichen. Jede Änderung schreibt hier, darum gilt dieser Wert. */
+  const CKEY = 'deutsch-ueben-code-v1';
+  function codeMerken(c) { try { localStorage.setItem(CKEY, c || '-'); } catch (e) { /* kein Speicher */ } }
+  function codeAbgleichen(eigen, gueltig) {
+    let g = null;
+    try { g = localStorage.getItem(CKEY); } catch (e) { /* kein Speicher */ }
+    if (g === '-') return null;
+    const gc = g && gueltig ? gueltig(g) : null;
+    if (gc) return gc;
+    if (eigen) codeMerken(eigen);
+    return eigen || null;
+  }
   const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
   const EPOCH = Date.UTC(2026, 0, 1);
   const SALZ_STAND = 'spielstand-2026';
@@ -449,8 +462,20 @@ const SW = (function () {
   function zahl(n) { return Number(n || 0).toLocaleString('de-AT'); }
 
   /* ---------- Daten: Avatare, Interessen, Laden ---------- */
-  const FREI = ['🦊', '🐼', '🐸', '🦄', '🐱', '🐯', '🐨', '🐙', '🦉', '🐲', '🤖', '👾', '🦖', '🐧', '🐝', '🦁', '🐺', '🦋',
-    '🐕', '🐿️', '🐰', '🐹', '🐭', '🐻', '🐷', '🐤', '🦜', '🐳', '🦭', '🐞', '🐌', '🦒', '🐘', '🦓'];
+  /* Freie Avatare in drei Gruppen. Figuren gibt es mit Hautfarbe (Grundzeichen + Hautton, höchstens 2 Zeichen, keine ZWJ-Folgen). */
+  const FIGUREN = ['🧑', '👩', '👨', '🧔', '👱', '🧕', '🥷', '🦸', '🦹', '🧙', '🕺', '💃', '🏄', '🏂', '🧗', '🚴', '🤸', '🏃', '🧘', '🤾'];
+  const HAUTTOENE = ['', '🏻', '🏼', '🏽', '🏾', '🏿'];
+  const HAUT_FARBE = ['#fbbf24', '#f6d7b8', '#e8b98f', '#c68a5b', '#8d5a3b', '#5a3a28'];
+  const TIERE_FREI = ['🐺', '🦊', '🦁', '🐯', '🐻', '🐼', '🦉', '🐧', '🐕', '🐿️', '🐱', '🐙', '🦖', '🐲', '🐘', '🦒', '🦓', '🐳', '🦭', '🐸', '🐨', '🦜', '🐝', '🦋', '🐰'];
+  const SYMBOLE = ['🤖', '👾', '👽', '🎧', '🎮', '🛹', '🏀', '⚽', '🎸', '📷', '🚀', '⚡', '🔥', '🌙', '⭐', '💎', '🌊', '🎯', '🍀', '🏔️'];
+  const FREI = TIERE_FREI.concat(FIGUREN, SYMBOLE);
+  /* Figur mit Hautton zerlegen: [Grundzeichen, Ton-Index] oder null */
+  function figurTeile(a) {
+    const cp = Array.from(a || '');
+    if (!cp.length || !FIGUREN.includes(cp[0])) return null;
+    const t = HAUTTOENE.indexOf(cp[1] || '');
+    return cp.length <= 2 && t >= 0 ? [cp[0], t] : null;
+  }
   const INTERESSEN = [
     ['volleyball', 'Volleyball', '🏐', 'sport'], ['reiten', 'Reiten', '🐎', 'hof'], ['fussball', 'Fußball', '⚽', 'sport'],
     ['tanzen', 'Tanzen', '💃', 'creator'], ['gaming', 'Gaming', '🎮', 'gaming'], ['social', 'Social Media', '📱', 'creator'],
@@ -463,7 +488,9 @@ const SW = (function () {
   ].map(([id, n, i, w]) => ({id, n, i, w}));
   const INT = {}; INTERESSEN.forEach(x => { INT[x.id] = x; });
   const MAX_INTERESSEN = 5;
-  const HG_STANDARD = 'linear-gradient(135deg,#a78bfa,#f472b6)';
+  const HG_STANDARD = 'linear-gradient(135deg,#4f46e5,#0e7490)';
+  /* Ältere Laden-Sachen, die eher kindlich wirken: nur noch für alle, die sie schon besitzen */
+  const AUSLAUF = new Set(['schleife', 'blume', 'herz', 'karotte', 'regenbogen', 'regenbogenrahmen']);
   const KATEGORIEN = [['kopf', '🧢 Kopf'], ['brille', '🕶️ Brillen'], ['hand', '⚽ In der Hand'], ['hg', '🎨 Hintergrund'], ['rahmen', '🖼️ Rahmen'], ['tier', '🐾 Neue Avatare']];
   /* [id, Kategorie, Name, Zeichen oder CSS, Preis, Interessen] */
   const AUSSTATTUNG = [
@@ -484,6 +511,10 @@ const SW = (function () {
     ['koffer', 'hand', 'Koffer', '🧳', 60, 'reisen'], ['loescher', 'hand', 'Feuerlöscher', '🧯', 50, 'feuerwehr'],
     ['mikrofon', 'hand', 'Mikrofon', '🎤', 70, 'tanzen filme social'], ['geld', 'hand', 'Geldsack', '💰', 90, 'wirtschaft'],
     ['pokal', 'hand', 'Pokal', '🏆', 300, ''],
+    ['skateboard', 'hand', 'Skateboard', '🛹', 50, 'freunde social reisen'], ['basketball', 'hand', 'Basketball', '🏀', 40, 'freunde'],
+    ['laptop', 'hand', 'Laptop', '💻', 80, 'gaming wirtschaft schreiben'], ['kaffee', 'hand', 'Coffee to go', '☕', 20, 'freunde schreiben wirtschaft'],
+    ['bubbletea', 'hand', 'Bubble Tea', '🧋', 25, 'freunde social'], ['vinyl', 'hand', 'Schallplatte', '💿', 40, 'musik tanzen'],
+    ['wuerfel', 'hand', 'Würfel', '🎲', 20, 'gaming freunde'],
     ['wald', 'hg', 'Wald', 'linear-gradient(135deg,#16a34a,#a3e635)', 40, 'bauernhof reiten'],
     ['ozean', 'hg', 'Ozean', 'linear-gradient(135deg,#0ea5e9,#22d3ee)', 40, 'reisen'],
     ['sonnenuntergang', 'hg', 'Sonnenuntergang', 'linear-gradient(135deg,#f97316,#ec4899)', 40, 'foto'],
@@ -494,10 +525,17 @@ const SW = (function () {
     ['regenbogen', 'hg', 'Regenbogen', 'linear-gradient(135deg,#ef4444,#f59e0b,#eab308,#22c55e,#3b82f6,#a855f7)', 150, ''],
     ['feuer', 'hg', 'Feuer', 'linear-gradient(0deg,#dc2626,#f97316,#fde047)', 80, 'feuerwehr'],
     ['gold', 'hg', 'Gold', 'linear-gradient(135deg,#fde68a,#f59e0b,#b45309)', 250, ''],
+    ['mitternacht', 'hg', 'Mitternacht', 'linear-gradient(135deg,#0f172a,#1e3a8a)', 40, ''],
+    ['sichtbeton', 'hg', 'Sichtbeton', 'linear-gradient(135deg,#9ca3af,#4b5563)', 50, ''],
+    ['carbon', 'hg', 'Carbon', 'repeating-linear-gradient(45deg,#111827 0 6px,#1f2937 6px 12px)', 80, 'gaming'],
+    ['skyline', 'hg', 'Stadt bei Nacht', 'linear-gradient(180deg,#1e1b4b,#9a3412)', 80, 'social filme reisen'],
+    ['nordlicht', 'hg', 'Nordlicht', 'linear-gradient(160deg,#022c22,#0e7490 50%,#6d28d9)', 100, 'reisen foto'],
     ['silber', 'rahmen', 'Silberrahmen', 'border-color:#e5e7eb;box-shadow:0 0 0 3px #9ca3af', 60, ''],
     ['feuerrahmen', 'rahmen', 'Feuerrahmen', 'border-color:#fde047;box-shadow:0 0 0 3px #f97316,0 0 12px #ef4444', 150, 'feuerwehr'],
     ['regenbogenrahmen', 'rahmen', 'Regenbogenrahmen', 'border-color:#fff;box-shadow:0 0 0 2px #ef4444,0 0 0 4px #eab308,0 0 0 6px #22c55e,0 0 0 8px #3b82f6', 180, ''],
     ['goldrahmen', 'rahmen', 'Goldrahmen', 'border-color:#fde68a;box-shadow:0 0 0 3px #f59e0b,0 0 14px #fbbf24', 200, ''],
+    ['schwarzrahmen', 'rahmen', 'Schwarz matt', 'border-color:#4b5563;box-shadow:0 0 0 3px #111827', 60, ''],
+    ['neonrahmen', 'rahmen', 'Neonrahmen', 'border-color:#a5f3fc;box-shadow:0 0 0 3px #0891b2,0 0 14px #22d3ee', 150, 'gaming tanzen'],
     ['pferd', 'tier', 'Pferd', '🐴', 60, 'reiten bauernhof'], ['hund', 'tier', 'Hund', '🐶', 60, 'haustiere'],
     ['affe', 'tier', 'Affe', '🐵', 60, 'freunde'], ['igel', 'tier', 'Igel', '🦔', 60, 'haustiere'],
     ['schildkroete', 'tier', 'Schildkröte', '🐢', 60, 'reisen'], ['waschbaer', 'tier', 'Waschbär', '🦝', 80, 'gaming'],
@@ -528,8 +566,8 @@ const SW = (function () {
         ['katze', 'Katze', '🐈', 40, 1], ['huhn', 'Huhn', '🐔', 25, 1], ['hund', 'Hund', '🐕', 50, 1], ['pferd', 'Pferd', '🐴', 120, 2], ['ente', 'Ente', '🦆', 30, 2],
         ['scheune', 'Scheune', '🛖', 120, 3], ['schaf', 'Schaf', '🐑', 50, 3], ['ziege', 'Ziege', '🐐', 50, 3], ['kuh', 'Kuh', '🐄', 90, 4], ['schwein', 'Schwein', '🐖', 60, 4],
         ['traktor', 'Traktor', '🚜', 150, 4], ['rosette', 'Siegerschleife', '🎖️', 100, 5], ['haus', 'Bauernhaus', '🏡', 200, 5], ['pokal', 'Turnierpokal', '🏆', 220, 6],
-        ['einhorn', 'Einhorn', '🦄', 500, 8]]),
-      gut: ['Dein Pferd hat beim Turnier eine Siegerschleife gewonnen! 🎀', 'Alle Tiere sind satt, gestriegelt und zufrieden. 🐾', 'Ein Fohlen ist auf die Welt gekommen! 🐴'],
+        ['einhorn', 'Rennpferd mit Jockey', '🏇', 500, 8]]),
+      gut: ['Dein Pferd hat beim Springturnier eine Siegerschleife gewonnen! 🎖️', 'Alle Tiere sind satt, gestriegelt und zufrieden. 🐾', 'Ein Fohlen ist auf die Welt gekommen! 🐴'],
       mittel: ['Ein ruhiger Tag am Hof. Die Tiere grasen auf der Weide. 🌾', 'Du hast den Stall ausgemistet – alles wieder sauber. 🧹'],
       schwach: ['Der Zaun hat ein Loch, die Hühner sind ausgebüxt. Beim nächsten Mal klappt’s besser! 🐔']},
     {id: 'sport', n: 'Sportkarriere', i: '⚽', varianten: {fussball: ['Fußball', '⚽'], volleyball: ['Volleyball', '🏐'], hallenhockey: ['Hallenhockey', '🏑'],
@@ -561,13 +599,13 @@ const SW = (function () {
       gut: ['Deine neue Kollektion ist ausverkauft! 👗', 'Ein Model will unbedingt dein Kleid tragen! ✨', 'Deine Zeichnung hängt jetzt in einer Galerie! 🖼️'],
       mittel: ['Du hast an neuen Entwürfen gezeichnet. ✏️', 'Ein ruhiger Tag an der Nähmaschine. 🧵'],
       schwach: ['Der Stoff ist gerissen – morgen nähst du neu! 🧵']},
-    {id: 'buch', n: 'Vom Tagebuch zum Bestseller', i: '✍️', text: 'Schreib dich nach oben: vom Tagebuch über die Schülerzeitung bis zum eigenen Buch und zum Literaturpreis.',
-      stufen: ['Tagebuch', 'Geschichtenheft', 'Schülerzeitung', 'Eigener Blog', 'Erste Lesung', 'Schreibwettbewerb', 'Eigenes Buch', 'Bestseller', 'Verfilmung', 'Literaturpreis'],
+    {id: 'buch', n: 'Vom Notizbuch zum Bestseller', i: '✍️', text: 'Schreib dich nach oben: von Notizen am Handy über Schülerzeitung und Poetry Slam bis zum eigenen Buch und zum Literaturpreis.',
+      stufen: ['Notizen-App', 'Kurzgeschichten', 'Schülerzeitung', 'Eigener Blog', 'Poetry Slam', 'Schreibwettbewerb', 'Eigenes Buch', 'Bestseller', 'Verfilmung', 'Literaturpreis'],
       teile: teile([['heft', 'Heft', '📓', 8], ['fueller', 'Füller', '🖋️', 15], ['kerze', 'Kerze', '🕯️', 12], ['tee', 'Tee', '☕', 10], ['pflanze', 'Pflanze', '🪴', 15], ['lampe', 'Lampe', '💡', 20],
-        ['buecher', 'Bücherstapel', '📚', 30, 1], ['katze', 'Schreibkatze', '🐈', 50, 2], ['sofa', 'Lesesofa', '🛋️', 80, 2], ['laptop', 'Laptop', '💻', 70, 3], ['bild', 'Bild', '🖼️', 40, 3],
+        ['buecher', 'Bücherstapel', '📚', 30, 1], ['katze', 'Katze', '🐈', 50, 2], ['sofa', 'Lesesofa', '🛋️', 80, 2], ['laptop', 'Laptop', '💻', 70, 3], ['bild', 'Bild', '🖼️', 40, 3],
         ['mikro', 'Lesungsmikrofon', '🎤', 50, 4], ['urkunde', 'Urkunde', '📜', 100, 5], ['medaille', 'Medaille', '🏅', 150, 7], ['film', 'Filmkamera', '🎥', 120, 8], ['pokal', 'Literaturpreis', '🏆', 300, 9]]),
       gut: ['Deine Geschichte wurde in der Schülerzeitung abgedruckt! 📰', 'Bei deiner Lesung gab es großen Applaus! 👏', 'Ein Verlag hat dir geschrieben! ✉️'],
-      mittel: ['Du hast zwei Seiten weitergeschrieben. ✍️', 'Ein gemütlicher Lesenachmittag. 📚'],
+      mittel: ['Du hast zwei Seiten weitergeschrieben. ✍️', 'Ein ruhiger Nachmittag mit einem guten Buch. 📚'],
       schwach: ['Schreibblockade – morgen fließen die Wörter wieder! 💭']},
     {id: 'gaming', n: 'Gaming-Zimmer', i: '🎮', text: 'Bau dein Gaming-Zimmer aus, spiel Turniere und gründe am Ende dein eigenes Spiele-Studio.',
       stufen: ['Handyspiele', 'Erste Konsole', 'Gaming-Ecke', 'Eigener PC', 'Streaming-Setup', 'Turnierteam', 'E-Sport-Liga', 'E-Sport-Profi', 'Eigenes Spiele-Studio', 'Gaming-Legende'],
@@ -586,13 +624,13 @@ const SW = (function () {
       gut: ['Alle Tische sind voll – die Gäste lieben dein Essen! 😋', 'Eine Zeitung hat dein Lokal gelobt! 📰', 'Rekordumsatz heute! 💰'],
       mittel: ['Ein normaler Tag mit zufriedenen Stammgästen. ☕', 'Du hast ein neues Rezept ausprobiert. 🍳'],
       schwach: ['Die Torte ist zusammengefallen – morgen backst du eine neue! 🍰']},
-    {id: 'haus', n: 'Haus und Garten', i: '🏠', text: 'Bau dein eigenes Haus mit Garten: Wände, Böden, Möbel, Pool – und lade Freunde ein.',
-      stufen: ['Eigenes Zimmer', 'Zimmer mit Balkon', 'Kleine Wohnung', 'Große Wohnung', 'Kleines Haus', 'Haus mit Garten', 'Haus mit Pool', 'Villa', 'Villa am See', 'Traumhaus'],
+    {id: 'haus', n: 'Haus und Garten', i: '🏠', text: 'Vom Jugendzimmer über die WG bis zur Villa am See: Wände, Böden, Möbel, Pool – und lade Freunde ein.',
+      stufen: ['Jugendzimmer', 'WG-Zimmer', 'Erste eigene Wohnung', 'Große Wohnung', 'Loft', 'Haus mit Garten', 'Haus mit Pool', 'Villa', 'Villa am See', 'Traumhaus'],
       teile: teile([['bett', 'Bett', '🛏️', 30], ['stuhl', 'Stuhl', '🪑', 20], ['lampe', 'Lampe', '💡', 15], ['pflanze', 'Pflanze', '🪴', 12], ['buecher', 'Bücher', '📚', 25],
         ['sofa', 'Sofa', '🛋️', 60, 1], ['tv', 'Fernseher', '📺', 70, 1], ['gitarre', 'Gitarre', '🎸', 50, 1], ['karte', 'Weltkarte', '🗺️', 30, 1], ['koffer', 'Koffer', '🧳', 40, 2],
-        ['globus', 'Globus', '🌍', 50, 2], ['freunde', 'Freunde', '👫', 60, 2], ['party', 'Party', '🎉', 50, 3], ['torte', 'Geburtstagstorte', '🎂', 30, 3], ['modell', 'Feuerwehrauto-Modell', '🚒', 80, 4],
+        ['globus', 'Globus', '🌍', 50, 2], ['freunde', 'Freunde', '👫', 60, 2], ['party', 'Party', '🎉', 50, 3], ['torte', 'Geburtstagstorte', '🎂', 30, 3], ['modell', 'Spielkonsole', '🎮', 80, 4],
         ['baum', 'Gartenbaum', '🌳', 20, 5], ['pool', 'Pool', '🏊', 200, 6], ['auto', 'Auto', '🚗', 250, 7], ['boot', 'Boot', '⛵', 300, 8]]),
-      gut: ['Deine Freunde waren zu Besuch – beste Party des Jahres! 🎉', 'Du hast ein Andenken von einer Reise mitgebracht! 🧳', 'Dein Zimmer sieht richtig gemütlich aus! 🛋️'],
+      gut: ['Deine Freunde waren zu Besuch – beste Party des Jahres! 🎉', 'Du hast ein Andenken von einer Reise mitgebracht! 🧳', 'Deine Wohnung sieht richtig gut aus! 🛋️'],
       mittel: ['Ein gemütlicher Abend zu Hause. 🍿', 'Du hast ein bisschen umgeräumt. 🪴'],
       schwach: ['Chaos im Zimmer – Zeit zum Aufräumen! 🧹']},
     {id: 'feuerwehr', n: 'Feuerwehrhaus', i: '🚒', text: 'Von der Feuerwehrjugend zum Kommando: Rüste dein Feuerwehrhaus aus und meistere Einsätze.',
@@ -600,7 +638,7 @@ const SW = (function () {
       teile: teile([['helm', 'Helm', '🪖', 20], ['loescher', 'Feuerlöscher', '🧯', 25], ['wasser', 'Wasser', '💧', 10], ['pflaster', 'Erste Hilfe', '🩹', 15],
         ['leiter', 'Leiter', '🪜', 40, 1], ['funk', 'Funkgerät', '📻', 30, 1], ['sirene', 'Blaulicht', '🚨', 40, 2], ['hund', 'Suchhund', '🐕', 50, 3], ['auto', 'Löschfahrzeug', '🚒', 200, 3],
         ['rettung', 'Rettungsauto', '🚑', 150, 4], ['medaille', 'Ehrenzeichen', '🎖️', 120, 5], ['haus', 'Feuerwehrhaus', '🏠', 150, 6], ['heli', 'Hubschrauber', '🚁', 300, 7], ['pokal', 'Leistungsabzeichen', '🏆', 250, 8]]),
-      gut: ['Einsatz erfolgreich: Die Katze ist sicher vom Baum geholt! 🐈', 'Bei der Übung war deine Gruppe die schnellste! ⏱️', 'Das Dorf bedankt sich für deinen Einsatz! 👏'],
+      gut: ['Einsatz erfolgreich: Der Kellerbrand ist gelöscht, alle sind in Sicherheit! 🚒', 'Bei der Übung war deine Gruppe die schnellste! ⏱️', 'Das Dorf bedankt sich für deinen Einsatz! 👏'],
       mittel: ['Eine ruhige Schicht: Fahrzeuge gewaschen, Geräte geprüft. 🧽', 'Heute stand eine Schulung auf dem Plan. 📋'],
       schwach: ['Der Schlauch hatte einen Knick – bei der nächsten Übung klappt’s! 💧']}
   ];
@@ -730,18 +768,32 @@ const SW = (function () {
     const p = P();
     const wahl = {avatar: avatarZeichen(p), interessen: p.interessen.filter(i => INT[i]), sonst: p.sonst || ''};
     const wurzel = h('div');
-    const name = h('input', {class: 'eingabe', type: 'text', maxlength: '16', value: p.name || '', placeholder: 'z. B. Blitz, Sternchen, Kicker07', autocomplete: 'off', 'aria-label': 'Spitzname'});
+    const name = h('input', {class: 'eingabe', type: 'text', maxlength: '16', value: p.name || '', placeholder: 'z. B. Blitz, NightOwl, Kicker07', autocomplete: 'off', 'aria-label': 'Spitzname'});
     const sonst = h('input', {class: 'eingabe', type: 'text', maxlength: '40', value: wahl.sonst, placeholder: 'Sonstiges (freiwillig)', autocomplete: 'off', 'aria-label': 'Sonstige Interessen'});
     sonst.addEventListener('input', () => { wahl.sonst = sonst.value; });
     const vorschau = h('div', {class: 'sw-vorschau'});
-    const avatare = h('div', {class: 'avatarwahl sw-avwahl'});
+    const avatare = h('div', {class: 'sw-avgruppen'});
     const chips = h('div', {class: 'sw-chips'});
     const hinweis = h('p', {class: 'klein leise'});
+    let hautton = (figurTeile(wahl.avatar) || [0, 0])[1];
+    const avKnopf = a => h('button', {type: 'button', class: a === wahl.avatar ? 'an' : null, 'aria-label': 'Avatar ' + a, onclick: () => { wahl.avatar = a; zeichne(); }}, a);
+    const avGruppe = (titel, liste, extra) => h('div', {class: 'sw-avgruppe'},
+      h('div', {class: 'sw-avtitel'}, titel, extra || null), h('div', {class: 'avatarwahl sw-avwahl'}, liste.map(avKnopf)));
     function zeichne() {
       fuelle(vorschau, avatar(104, Object.assign(P(), {avatar: wahl.avatar})));
       const eigene = AUSSTATTUNG.filter(x => x.kat === 'tier' && p.besitz[x.id]).map(x => x.i);
-      fuelle(avatare, FREI.concat(eigene).map(a => h('button', {type: 'button', class: a === wahl.avatar ? 'an' : null, 'aria-label': 'Avatar ' + a,
-        onclick: () => { wahl.avatar = a; zeichne(); }}, a)));
+      const bekannt = new Set(FREI.concat(eigene));
+      const bisher = !bekannt.has(wahl.avatar) && !figurTeile(wahl.avatar) ? [wahl.avatar] : [];
+      const toene = h('span', {class: 'sw-toene', role: 'group', 'aria-label': 'Hautfarbe der Figuren'},
+        HAUTTOENE.map((_, i) => h('button', {type: 'button', class: 'sw-ton' + (i === hautton ? ' an' : ''), style: 'background:' + HAUT_FARBE[i],
+          'aria-label': i ? 'Hautfarbe ' + i : 'Hautfarbe Emoji-Gelb', 'aria-pressed': i === hautton ? 'true' : 'false', onclick: () => {
+            hautton = i; const f = figurTeile(wahl.avatar); if (f) wahl.avatar = f[0] + HAUTTOENE[i]; zeichne(); }})));
+      fuelle(avatare,
+        avGruppe('Figuren', FIGUREN.map(f => f + HAUTTOENE[hautton]), toene),
+        avGruppe('Tiere', TIERE_FREI),
+        avGruppe('Symbole', SYMBOLE),
+        eigene.length ? avGruppe('Aus dem Laden', eigene) : null,
+        bisher.length ? avGruppe('Dein bisheriger Avatar', bisher) : null);
       fuelle(chips, INTERESSEN.map(x => {
         const an = wahl.interessen.includes(x.id);
         return h('button', {type: 'button', class: 'sw-chip' + (an ? ' an' : ''), 'aria-pressed': an ? 'true' : 'false', onclick: () => {
@@ -802,7 +854,7 @@ const SW = (function () {
     function zeichne() {
       const p = P();
       const meine = new Set(p.interessen);
-      const liste = AUSSTATTUNG.filter(x => x.kat === kat).slice().sort((a, b) => (b.t.some(t => meine.has(t)) - a.t.some(t => meine.has(t))) || a.p - b.p);
+      const liste = AUSSTATTUNG.filter(x => x.kat === kat && (!AUSLAUF.has(x.id) || p.besitz[x.id])).slice().sort((a, b) => (b.t.some(t => meine.has(t)) - a.t.some(t => meine.has(t))) || a.p - b.p);
       const karten = liste.map(x => {
         const hat = !!p.besitz[x.id];
         const an = x.kat === 'tier' ? p.avatar === x.i : p.an[x.kat] === x.id;
@@ -922,13 +974,15 @@ const SW = (function () {
   const BODEN_FARBE = {gras: '#7cc95b', weg: '#c3c9d2', kies: '#d6d0c4', parkett: '#c58a55', fliesen: '#e5e9ef', teppich: '#a78bfa', holzdeck: '#b7793f',
     beton: '#a3a8b1', sand: '#f0d28c', wasser: '#3fb6f2', stroh: '#e9c24a', erde: '#b98552', rasen: '#4fbf5e', linie: '#4fbf5e', laufbahn: '#c2412f'};
   reg('boden', 'Böden', null, [['gras', 'Gras', 0], ['weg', 'Pflaster', 2], ['kies', 'Kiesweg', 1], ['parkett', 'Parkett', 3], ['fliesen', 'Fliesen', 3],
-    ['beton', 'Beton', 2], ['teppich', 'Teppich', 4, 1], ['holzdeck', 'Holzterrasse', 3, 1], ['sand', 'Sand', 2], ['wasser', 'Wasser (Pool, Teich)', 8, 2]]);
+    ['beton', 'Beton', 2], ['dunkelholz', 'Dunkles Holz', 3], ['terrazzo', 'Terrazzo', 4, 1], ['teppich', 'Teppich', 4, 1], ['holzdeck', 'Holzterrasse', 3, 1], ['sand', 'Sand', 2], ['wasser', 'Wasser (Pool, Teich)', 8, 2]]);
   reg('boden', 'Böden', ['hof'], [['stroh', 'Stroh', 2], ['erde', 'Reitplatz', 2]]);
   reg('boden', 'Böden', ['sport'], [['rasen', 'Spielfeld-Rasen', 2], ['linie', 'Rasen mit Linie', 3], ['laufbahn', 'Laufbahn', 3, 2], ['matte', 'Sportmatte', 3]]);
-  BODEN_FARBE.matte = '#3b82f6';
-  const WAND_FARBE = {wand_weiss: '#eef2f7', wand_gelb: '#fde68a', wand_blau: '#a5c8f5', wand_rosa: '#f7c6dc', wand_gruen: '#bbe5b3', wand_ziegel: '#b5532e', wand_holz: '#a8722f'};
+  BODEN_FARBE.matte = '#3b82f6'; BODEN_FARBE.dunkelholz = '#6b4426'; BODEN_FARBE.terrazzo = '#dcd6cc';
+  const WAND_FARBE = {wand_weiss: '#eef2f7', wand_gelb: '#fde68a', wand_blau: '#a5c8f5', wand_rosa: '#f7c6dc', wand_gruen: '#bbe5b3', wand_ziegel: '#b5532e', wand_holz: '#a8722f',
+    wand_anthrazit: '#4b5563', wand_beton: '#a3a9b2', wand_nachtblau: '#2b4a6f', wand_salbei: '#9db5a0'};
   reg('wand', 'Wände', null, [['wand_weiss', 'Wand weiß', 4], ['wand_gelb', 'Wand gelb', 4], ['wand_blau', 'Wand blau', 4], ['wand_rosa', 'Wand rosa', 4],
-    ['wand_gruen', 'Wand grün', 4], ['wand_ziegel', 'Ziegelwand', 5], ['wand_holz', 'Holzwand', 4], ['fenster', 'Fenster', 8], ['tuer', 'Tür', 8],
+    ['wand_gruen', 'Wand grün', 4], ['wand_anthrazit', 'Wand anthrazit', 4], ['wand_beton', 'Sichtbeton', 5], ['wand_nachtblau', 'Wand nachtblau', 4],
+    ['wand_salbei', 'Wand salbeigrün', 4], ['wand_ziegel', 'Ziegelwand', 5], ['wand_holz', 'Holzwand', 4], ['fenster', 'Fenster', 8], ['tuer', 'Tür', 8],
     ['zaun', 'Holzzaun', 2], ['hecke', 'Hecke', 3], ['glas', 'Glaswand', 6, 3]]);
   reg('wand', 'Wände', ['hof'], [['stallbox', 'Boxenwand', 5]]);
   reg('wand', 'Wände', ['sport'], [['bande', 'Werbebande', 3]]);
@@ -1043,11 +1097,11 @@ const SW = (function () {
   reg('figur', 'Figuren', null, [['ich', 'Du selbst', 0, 0, '', .58], ['freund', 'Freund', 8, 0, '🧑', .55], ['freundin', 'Freundin', 8, 0, '👩', .55], ['kind', 'Kind', 8, 0, '🧒', .5],
     ['hund', 'Hund', 30, 0, '🐕', .5], ['katze', 'Katze', 25, 0, '🐈', .45], ['hase', 'Hase', 15, 0, '🐇', .42]]);
   reg('figur', 'Tiere', ['hof'], [['pferd', 'Pferd', 60, 0, '🐎', .66], ['huhn', 'Huhn', 10, 0, '🐓', .42], ['ente', 'Ente', 10, 0, '🦆', .42], ['schaf', 'Schaf', 25, 1, '🐑', .5],
-    ['ziege', 'Ziege', 25, 1, '🐐', .5], ['kuh', 'Kuh', 45, 2, '🐄', .62], ['schwein', 'Schwein', 30, 2, '🐖', .5], ['einhorn', 'Einhorn', 400, 8, '🦄', .66]]);
+    ['ziege', 'Ziege', 25, 1, '🐐', .5], ['kuh', 'Kuh', 45, 2, '🐄', .62], ['schwein', 'Schwein', 30, 2, '🐖', .5], ['einhorn', 'Rennpferd mit Jockey', 400, 8, '🏇', .66]]);
   reg('figur', 'Mannschaft', ['sport'], [['spieler', 'Spieler', 15, 0, '🏃‍♂️', .55], ['spielerin', 'Spielerin', 15, 0, '🏃‍♀️', .55], ['schiri', 'Schiedsrichter:in', 20, 1, '🧑‍⚖️', .55],
     ['trainer', 'Trainer:in', 25, 2, '🧑‍💼', .55], ['fan', 'Fan', 8, 0, '🙋', .5]]);
   const DEKO_WEG = {sport: ['licht', 'stadion'], hof: ['heu', 'scheune', 'haus'], haus: ['lampe', 'pflanze', 'pool'], buch: ['lampe', 'pflanze', 'sofa'], gaming: ['licht', 'sessel'], creator: ['licht'], feuerwehr: ['haus']};
-  const INNEN = new Set(['parkett', 'fliesen', 'teppich', 'beton', 'stroh', 'matte']);
+  const INNEN = new Set(['parkett', 'fliesen', 'teppich', 'beton', 'stroh', 'matte', 'dunkelholz', 'terrazzo']);
 
   function teilInfo(id, w) {
     if (BAU[id]) return BAU[id];
@@ -1067,11 +1121,11 @@ const SW = (function () {
     m.poly([m.P(0, 0), m.P(1, 0), m.P(1, 1), m.P(0, 1)], c, 'rgba(0,0,0,.07)');
     const dunkel = farbe(c, .86);
     if (id === 'gras') { const a = (hsh % 7) / 10 + .15, b = (hsh % 5) / 7 + .15; m.L([[a, b, 0], [a, b, .07]], '#4d9a35'); m.L([[b, a, 0], [b, a, .06]], '#4d9a35'); }
-    else if (id === 'parkett' || id === 'holzdeck') [.25, .5, .75].forEach(u => m.L([[0, u, 0], [1, u, 0]], dunkel));
+    else if (id === 'parkett' || id === 'holzdeck' || id === 'dunkelholz') [.25, .5, .75].forEach(u => m.L([[0, u, 0], [1, u, 0]], dunkel));
     else if (id === 'fliesen' || id === 'weg') { m.L([[.5, 0, 0], [.5, 1, 0]], dunkel); m.L([[0, .5, 0], [1, .5, 0]], dunkel); }
     else if (id === 'teppich') m.poly([m.P(.12, .12), m.P(.88, .12), m.P(.88, .88), m.P(.12, .88)], null, '#7c3aed');
     else if (id === 'stroh') for (let i = 0; i < 4; i++) { const a = ((hsh >> i) % 9) / 10 + .05, b = ((hsh >> (i + 3)) % 9) / 10 + .05; m.L([[a, b, 0], [a + .15, b + .05, 0]], '#b8860b'); }
-    else if (id === 'kies' || id === 'sand') for (let i = 0; i < 5; i++) { const a = ((hsh >> i) % 9) / 10 + .05, b = ((hsh >> (i + 4)) % 9) / 10 + .05; m.E(a, b, 0, .02, dunkel); }
+    else if (id === 'kies' || id === 'sand' || id === 'terrazzo') for (let i = 0; i < 5; i++) { const a = ((hsh >> i) % 9) / 10 + .05, b = ((hsh >> (i + 4)) % 9) / 10 + .05; m.E(a, b, 0, .02, dunkel); }
     else if (id === 'linie') m.L([[0, 0, 0], [1, 0, 0]], '#ffffff', 2.2);
     else if (id === 'laufbahn') m.L([[0, .5, 0], [1, .5, 0]], '#fde2dd', 1.4);
     else if (id === 'wasser') { m.L([[.25, .4, 0], [.45, .35, 0]], '#bae6fd', 1.5); m.L([[.55, .7, 0], [.75, .65, 0]], '#bae6fd', 1.5); }
@@ -1196,7 +1250,7 @@ const SW = (function () {
       raum(1, 1, 5, 4, 'beton', 'wand_ziegel'); b.waende['2,5,n'] = 'tuer'; b.waende['3,5,n'] = 'tuer'; b.waende['3,1,n'] = 'fenster';
       set('feld', [['2,2', 'schlauch'], ['6,6', 'hydrant'], ['0,7', 'baum']]);
     } else {
-      const wand = {haus: 'wand_weiss', restaurant: 'wand_gelb', gaming: 'wand_blau', creator: 'wand_rosa', atelier: 'wand_rosa', buch: 'wand_gruen'}[id] || 'wand_weiss';
+      const wand = {haus: 'wand_weiss', restaurant: 'wand_ziegel', gaming: 'wand_nachtblau', creator: 'wand_anthrazit', atelier: 'wand_beton', buch: 'wand_salbei'}[id] || 'wand_weiss';
       raum(2, 1, 4, 3, 'parkett', wand); b.waende['3,4,n'] = 'tuer'; b.waende['4,1,n'] = 'fenster'; b.waende['2,2,w'] = 'fenster';
       set('boden', [['3,4', 'weg'], ['3,5', 'weg'], ['3,6', 'weg'], ['3,7', 'weg']]);
       const innen = {haus: [['5,1', 'bett'], ['2,1', 'zimmerpflanze'], ['2,3', 'sofa']], restaurant: [['2,1', 'esstisch'], ['4,1', 'esstisch'], ['5,3', 'theke']],
@@ -1646,7 +1700,7 @@ const SW = (function () {
   }
 
   const CSS = `
-.sw-av{position:relative;display:inline-grid;place-items:center;width:var(--g);height:var(--g);border-radius:50%;border:3px solid rgba(255,255,255,.75);flex:none;vertical-align:middle;overflow:visible}
+.sw-av{position:relative;display:inline-grid;place-items:center;width:var(--g);height:var(--g);border-radius:50%;border:2px solid rgba(255,255,255,.45);flex:none;vertical-align:middle;overflow:visible}
 .sw-av>span{position:absolute;line-height:1;pointer-events:none}
 .sw-av-tier{font-size:calc(var(--g)*.56)}
 .sw-av-kopf{font-size:calc(var(--g)*.42);top:calc(var(--g)*-.2);left:50%;transform:translateX(-50%) rotate(-8deg)}
@@ -1663,23 +1717,29 @@ const SW = (function () {
 .sw-profilkopf{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:14px 0 4px}
 .sw-vorschau{padding:12px 6px 0}
 .sw-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
-.sw-chip{border:2px solid var(--rand);background:var(--karte2);border-radius:99px;padding:7px 13px;font-weight:700;cursor:pointer;font-size:.95rem}
+.sw-avgruppe{margin:6px 0 10px}
+.sw-avtitel{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800;font-size:.9rem;color:var(--leise);margin:0 0 8px}
+.sw-avgruppe .avatarwahl{margin:0}
+.sw-toene{display:inline-flex;gap:6px}
+.sw-ton{width:26px;height:26px;border-radius:50%;border:2px solid var(--rand);cursor:pointer;padding:0}
+.sw-ton.an{border-color:var(--haupt);box-shadow:0 0 0 2px var(--haupt)}
+.sw-chip{border:1px solid var(--rand);background:var(--karte2);border-radius:99px;padding:7px 13px;font-weight:700;cursor:pointer;font-size:.95rem}
 .sw-chip.an{border-color:transparent;background:linear-gradient(135deg,var(--haupt),var(--haupt2));color:#fff}
 .sw-waren{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
 .sw-ware{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:var(--karte2);border:2px solid var(--rand);border-radius:16px;padding:22px 8px 10px}
 .sw-ware.an{border-color:var(--haupt);background:var(--flaeche)}
 .sw-ware-name{font-weight:800;font-size:.92rem;line-height:1.2}
 .sw-ware .knopf{width:100%}
-.sw-passt{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#10b981,#84cc16);color:#fff;font-size:.66rem;font-weight:900;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.sw-passt{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#059669,#0d9488);color:#fff;font-size:.66rem;font-weight:900;border-radius:99px;padding:1px 8px;white-space:nowrap}
 .sw-weltkacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:12px 0}
-.sw-weltkachel{position:relative;display:flex;align-items:center;gap:12px;text-align:left;border:2px solid var(--rand);border-bottom-width:4px;background:var(--karte2);border-radius:18px;padding:14px 12px;cursor:pointer;min-height:76px}
+.sw-weltkachel{position:relative;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--rand);background:var(--karte2);border-radius:16px;padding:14px 12px;cursor:pointer;min-height:76px}
 .sw-weltkachel.empf{border-color:var(--haupt)}
 .sw-weltkachel:hover{transform:translateY(-2px)}
 .sw-weltkachel-ic{font-size:2.1rem;width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:var(--flaeche);flex:none}
 .sw-weltkachel .sw-passt{left:auto;right:12px;transform:none}
 .sw-stufe{background:var(--flaeche);border-radius:12px;padding:6px 12px;margin:4px 0 12px;display:inline-block}
 .sw-buehne{overflow:auto;border-radius:18px;background:linear-gradient(180deg,#bfe3ff,#e8f6ff 70%);max-height:72vh;-webkit-overflow-scrolling:touch;margin:6px 0}
-.welt-gaming.sw-buehne,.welt-creator.sw-buehne{background:linear-gradient(180deg,#312e81,#6d28d9)}
+.welt-gaming.sw-buehne,.welt-creator.sw-buehne{background:linear-gradient(180deg,#0f172a,#312e81)}
 .welt-feuerwehr.sw-buehne{background:linear-gradient(180deg,#fed7aa,#fff7ed)}
 .welt-sport.sw-buehne{background:linear-gradient(180deg,#a5d8ff,#e7f5ff)}
 .sw-cv{display:block;margin:0 auto}
@@ -1688,7 +1748,7 @@ const SW = (function () {
 .sw-werkzeuge{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px;align-items:center}
 .sw-trenner{flex:0 0 1px;align-self:stretch;background:var(--rand);margin:0 2px}
 .sw-palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-.sw-item{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--rand);border-bottom-width:4px;background:var(--karte2);border-radius:14px;padding:4px 4px 6px;cursor:pointer;min-width:0;color:inherit}
+.sw-item{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--rand);background:var(--karte2);border-radius:12px;padding:4px 4px 6px;cursor:pointer;min-width:0;color:inherit}
 .sw-item.an{border-color:var(--haupt);box-shadow:0 0 0 3px var(--haupt);background:var(--flaeche)}
 .sw-item.zu{opacity:.5;cursor:default}
 .sw-item-name{font-weight:800;font-size:.8rem;line-height:1.15;text-align:center;overflow-wrap:anywhere}
@@ -1725,7 +1785,7 @@ const SW = (function () {
     C = cfg || {};
     if (!document.getElementById('sw-stil')) { const s = document.createElement('style'); s.id = 'sw-stil'; s.textContent = CSS; document.head.append(s); }
   }
-  return {init, P, avatar, avatarZeichen, muenzKnoten, rundeBelohnen, bonus, belohnungKnoten, startKarte, profilSeite, ladenSeite, weltenSeite, weltSeite,
+  return {init, codeMerken, codeAbgleichen, P, avatar, avatarZeichen, muenzKnoten, rundeBelohnen, bonus, belohnungKnoten, startKarte, profilSeite, ladenSeite, weltenSeite, weltSeite,
     abgabeFelder, profilAusAbgabe, ranglisteLehrkraft, ranglisteSeite, ranglisteAusAdresse, standKarte, WELTEN, AUSSTATTUNG, INTERESSEN, KOSTEN, LERN, _intern: {packen, entpacken, rlHash}};
 })();
 /* SPIELWELT-ENDE */
@@ -3962,7 +4022,7 @@ const STUFEN = [
 ];
 const STUFE = {}; STUFEN.forEach(s => { STUFE[s.k] = s; });
 const RUNDE = 10;
-const VERSION = '3.2';
+const VERSION = '3.3';
 const VERSION_DATUM = '15.12.2026';
 const ONLINE_ADRESSE = 'https://deutsch-ueben.github.io/wortarena/';
 const KEY = 'sprachspiel-fortschritt-v1';
@@ -3982,7 +4042,7 @@ const TYPREIHE = ['wahl', 'text', 'eingabe', 'fehler', 'markieren', 'sortieren',
 const TYPNAME = {wahl: 'Auswählen', text: 'Lückentext', eingabe: 'Umformen & Eintippen', fehler: 'Fehler finden',
   markieren: 'Wörter markieren', sortieren: 'Zuordnen', komma: 'Beistriche setzen', paare: 'Paare finden'};
 const TYPCODE = {wahl: 'A', text: 'T', eingabe: 'E', fehler: 'F', markieren: 'M', sortieren: 'Z', komma: 'K', paare: 'P'};
-const LOB = ['Richtig!', 'Super!', 'Genau!', 'Stimmt!', 'Sehr gut!', 'Bravo!', 'Perfekt!'];
+const LOB = ['Richtig!', 'Stark!', 'Genau!', 'Stimmt!', 'Sehr gut!', 'Sauber!', 'Perfekt!'];
 const ABZEICHEN = [
   {id: 'start', icon: '🚀', name: 'Los geht’s', text: 'Die erste Runde geschafft'},
   {id: 'fehlerfrei', icon: '💯', name: 'Fehlerfrei', text: 'Eine ganze Runde ohne Fehler'},
@@ -4061,11 +4121,12 @@ let F = lade(KEY, leer());
 function speichere() { try { localStorage.setItem(KEY, JSON.stringify(F)); } catch (e) { /* kein Speicher */ } }
 
 /* ---------- Level, Avatar, Aussehen, Ton, Effekte ---------- */
-const AVATARE = ['🦊', '🐼', '🐸', '🦄', '🐱', '🐯', '🐨', '🐙', '🦉', '🐲', '🤖', '👾', '🦖', '🐧', '🐝', '🦁', '🐺', '🦋',
-  '🐕', '🐿️', '🐰', '🐹', '🐭', '🐻', '🐷', '🐤', '🦜', '🐳', '🦭', '🐞', '🐌', '🦒', '🐘', '🦓'];
-const LEVEL = [[0, 'Wortneuling'], [100, 'Buchstabenjäger'], [250, 'Silbenprofi'], [450, 'Satzbauer'], [700, 'Kommaknacker'],
-  [1000, 'Grammatik-Ass'], [1400, 'Wortakrobat'], [1900, 'Regelchecker'], [2500, 'Sprachtalent'], [3200, 'Textprofi'],
-  [4000, 'Wortmagier'], [5000, 'Grammatik-Guru'], [6500, 'Sprachgenie'], [8500, 'Sprachlegende']];
+const AVATARE = ['🐺', '🦊', '🦁', '🐯', '🐻', '🐼', '🦉', '🐧', '🐕', '🐿️', '🐱', '🐙', '🦖', '🐲', '🐘', '🦒', '🦓', '🐳', '🦭', '🐸', '🐨', '🦜', '🐝', '🦋', '🐰',
+  '🧑', '👩', '👨', '🧔', '👱', '🧕', '🥷', '🦸', '🦹', '🧙', '🕺', '💃', '🏄', '🏂', '🧗', '🚴', '🤸', '🏃', '🧘', '🤾',
+  '🤖', '👾', '👽', '🎧', '🎮', '🛹', '🏀', '⚽', '🎸', '📷', '🚀', '⚡', '🔥', '🌙', '⭐', '💎', '🌊', '🎯', '🍀', '🏔️'];
+const LEVEL = [[0, 'Rookie'], [100, 'Wortsammler'], [250, 'Satzbauer'], [450, 'Kommaknacker'], [700, 'Regelchecker'],
+  [1000, 'Grammatik-Ass'], [1400, 'Stilsicher'], [1900, 'Textprofi'], [2500, 'Sprachtalent'], [3200, 'Wortgewandt'],
+  [4000, 'Sprachprofi'], [5000, 'Grammatik-Guru'], [6500, 'Sprachgenie'], [8500, 'Sprachlegende']];
 function levelInfo(p) {
   let i = 0;
   while (i + 1 < LEVEL.length && p >= LEVEL[i + 1][0]) i++;
@@ -4564,7 +4625,7 @@ function start() {
     ? el('button', {class: 'avatar sw-hat', type: 'button', title: 'Dein Profil', 'aria-label': 'Dein Profil'}, SW.avatar(window.innerWidth <= 520 ? 54 : 64))
     : el('button', {class: 'avatar', type: 'button', title: 'Avatar wählen', 'aria-label': 'Avatar wählen'}, F.avatar);
   avatarKnopf.addEventListener('click', () => { if (profil) SW.profilSeite(); else avatarWahl.hidden = !avatarWahl.hidden; });
-  const gruss = F.runden === 0 ? 'Hey! 👋 Wähl einen Bereich und leg los.' : lv.bis ? 'Noch ' + (lv.bis - F.punkte) + ' Punkte bis Level ' + (lv.nr + 1) : 'Höchstes Level erreicht! 👑';
+  const gruss = F.runden === 0 ? 'Wähl einen Bereich und leg los.' : lv.bis ? 'Noch ' + (lv.bis - F.punkte) + ' Punkte bis Level ' + (lv.nr + 1) : 'Höchstes Level erreicht! 👑';
   zeige(
     el('header', {class: 'hero'},
       avatarKnopf,
@@ -5182,7 +5243,7 @@ function codeEingebenSeite() {
   const speichern = () => {
     const c = codeGueltig(feld.value);
     if (!c) { meldung.textContent = '⚠️ Diesen Code gibt es nicht. Bitte genau abschreiben (6 Zeichen, z. B. M4R-T7X).'; feld.focus(); return; }
-    F.code = c; speichere(); toast('🎒 Code gespeichert: ' + codeAnzeige(c)); start();
+    F.code = c; speichere(); SW.codeMerken(c); toast('🎒 Code gespeichert: ' + codeAnzeige(c)); start();
   };
   feld.addEventListener('keydown', ev => { if (ev.key === 'Enter') speichern(); });
   zeige(
@@ -5193,7 +5254,7 @@ function codeEingebenSeite() {
       feld, meldung,
       el('div', {class: 'knopfreihe'},
         el('button', {class: 'knopf haupt', type: 'button', onclick: speichern}, 'Speichern'),
-        F.code ? el('button', {class: 'knopf', type: 'button', onclick: () => { if (confirm('Code von diesem Gerät entfernen?')) { F.code = null; speichere(); start(); } }}, 'Code entfernen') : null),
+        F.code ? el('button', {class: 'knopf', type: 'button', onclick: () => { if (confirm('Code von diesem Gerät entfernen? Er wird dann auch in Federleicht entfernt.')) { F.code = null; speichere(); SW.codeMerken(null); start(); } }}, 'Code entfernen') : null),
       el('p', {class: 'leise klein'}, '🔒 Deine Ergebnisse bleiben auf deinem Gerät, bis du sie selbst mit „Abgeben“ weitergibst.')));
   feld.focus();
 }
@@ -5768,7 +5829,7 @@ function codeSeite() {
 /* ---------- Duell an einem Gerät ---------- */
 let DU = null;
 function duellSeite() {
-  const STANDARD_AV = ['🦊', '🐼', '🐸', '🦄'];
+  const STANDARD_AV = ['🦊', '🐺', '🦁', '🐼'];
   const alt = lade(KEY_DUELL, {namen: ['', ''], avatare: STANDARD_AV.slice(0, 2), ids: ['dassdas'], k: 'L', n: 5, tempo: true});
   let namen = alt.namen.slice(0, 4);
   if (namen.length < 2) namen = ['', ''];
@@ -5911,10 +5972,14 @@ SW.init({
   standardAvatar: () => F.avatar,
   avatarGeaendert: a => { F.avatar = a; speichere(); },
   stand: () => F,
-  standSetzen: f => { F = Object.assign(leer(), f); speichere(); themaAnwenden(); schriftAnwenden(); }
+  standSetzen: f => { F = Object.assign(leer(), f); speichere(); if (F.code) SW.codeMerken(F.code); themaAnwenden(); schriftAnwenden(); }
 });
 themaAnwenden();
 schriftAnwenden();
+/* Gleicher Code wie in Federleicht (gemeinsamer Speicher unter derselben Adresse) */
+function codeAbgleich() { const c = SW.codeAbgleichen(F.code, codeGueltig); if (c !== (F.code || null)) { F.code = c; speichere(); } }
+codeAbgleich();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) codeAbgleich(); });
 function adresseAuswerten() {
   const rl = SW.ranglisteAusAdresse();
   if (rl) { linkWeg(); SW.ranglisteSeite(rl); return true; }
