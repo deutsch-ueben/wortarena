@@ -449,7 +449,8 @@ const SW = (function () {
   function zahl(n) { return Number(n || 0).toLocaleString('de-AT'); }
 
   /* ---------- Daten: Avatare, Interessen, Laden ---------- */
-  const FREI = ['🦊', '🐼', '🐸', '🦄', '🐱', '🐯', '🐨', '🐙', '🦉', '🐲', '🤖', '👾', '🦖', '🐧', '🐝', '🦁', '🐺', '🦋'];
+  const FREI = ['🦊', '🐼', '🐸', '🦄', '🐱', '🐯', '🐨', '🐙', '🦉', '🐲', '🤖', '👾', '🦖', '🐧', '🐝', '🦁', '🐺', '🦋',
+    '🐕', '🐿️', '🐰', '🐹', '🐭', '🐻', '🐷', '🐤', '🦜', '🐳', '🦭', '🐞', '🐌', '🦒', '🐘', '🦓'];
   const INTERESSEN = [
     ['volleyball', 'Volleyball', '🏐', 'sport'], ['reiten', 'Reiten', '🐎', 'hof'], ['fussball', 'Fußball', '⚽', 'sport'],
     ['tanzen', 'Tanzen', '💃', 'creator'], ['gaming', 'Gaming', '🎮', 'gaming'], ['social', 'Social Media', '📱', 'creator'],
@@ -457,7 +458,8 @@ const SW = (function () {
     ['mode', 'Mode', '👗', 'atelier'], ['beauty', 'Beauty', '💄', 'atelier'], ['schreiben', 'Schreiben', '✍️', 'buch'],
     ['haustiere', 'Haustiere', '🐶', 'hof'], ['bauernhof', 'Bauernhof', '🐄', 'hof'], ['kochen', 'Kochen und Backen', '🍳', 'restaurant'],
     ['reisen', 'Reisen', '✈️', 'haus'], ['wirtschaft', 'Wirtschaft und Geld', '💰', 'restaurant'], ['freunde', 'Freunde treffen', '🤝', 'haus'],
-    ['feuerwehr', 'Feuerwehr', '🚒', 'feuerwehr']
+    ['feuerwehr', 'Feuerwehr', '🚒', 'feuerwehr'], ['hallenhockey', 'Hallenhockey', '🏑', 'sport'],
+    ['schwimmen', 'Schwimmen', '🏊', 'sport'], ['klettern', 'Klettern', '🧗', 'sport'], ['musik', 'Musik machen', '🎸', 'haus']
   ].map(([id, n, i, w]) => ({id, n, i, w}));
   const INT = {}; INTERESSEN.forEach(x => { INT[x.id] = x; });
   const MAX_INTERESSEN = 5;
@@ -465,16 +467,17 @@ const SW = (function () {
   const KATEGORIEN = [['kopf', '🧢 Kopf'], ['brille', '🕶️ Brillen'], ['hand', '⚽ In der Hand'], ['hg', '🎨 Hintergrund'], ['rahmen', '🖼️ Rahmen'], ['tier', '🐾 Neue Avatare']];
   /* [id, Kategorie, Name, Zeichen oder CSS, Preis, Interessen] */
   const AUSSTATTUNG = [
-    ['kappe', 'kopf', 'Kappe', '🧢', 30, 'fussball volleyball gaming'], ['schleife', 'kopf', 'Schleife', '🎀', 30, 'mode beauty'],
+    ['kappe', 'kopf', 'Kappe', '🧢', 30, 'fussball volleyball hallenhockey gaming'], ['schleife', 'kopf', 'Schleife', '🎀', 30, 'mode beauty'],
     ['blume', 'kopf', 'Blume', '🌸', 30, 'mode haustiere'], ['strohhut', 'kopf', 'Strohhut', '👒', 50, 'bauernhof reiten reisen'],
-    ['kopfhoerer', 'kopf', 'Kopfhörer', '🎧', 70, 'gaming tanzen filme'], ['helm', 'kopf', 'Helm', '🪖', 60, 'feuerwehr'],
+    ['kopfhoerer', 'kopf', 'Kopfhörer', '🎧', 70, 'gaming tanzen filme musik'], ['helm', 'kopf', 'Helm', '🪖', 60, 'feuerwehr'],
     ['zylinder', 'kopf', 'Zylinder', '🎩', 80, 'filme mode'], ['doktorhut', 'kopf', 'Absolventenhut', '🎓', 150, 'schreiben wirtschaft'],
     ['krone', 'kopf', 'Krone', '👑', 400, ''],
-    ['brille', 'brille', 'Brille', '👓', 30, 'schreiben'], ['taucherbrille', 'brille', 'Taucherbrille', '🥽', 50, 'reisen'],
+    ['brille', 'brille', 'Brille', '👓', 30, 'schreiben'], ['taucherbrille', 'brille', 'Taucherbrille', '🥽', 50, 'reisen schwimmen'],
     ['sonnenbrille', 'brille', 'Sonnenbrille', '🕶️', 60, 'social mode reisen'],
     ['herz', 'hand', 'Herz', '💖', 20, 'freunde'], ['karotte', 'hand', 'Karotte', '🥕', 20, 'reiten bauernhof haustiere'],
     ['feder', 'hand', 'Feder', '🪶', 30, 'schreiben'], ['buch', 'hand', 'Bücher', '📚', 30, 'schreiben'],
-    ['fussball', 'hand', 'Fußball', '⚽', 40, 'fussball'], ['volleyball', 'hand', 'Volleyball', '🏐', 40, 'volleyball'],
+    ['fussball', 'hand', 'Fußball', '⚽', 40, 'fussball'], ['volleyball', 'hand', 'Volleyball', '🏐', 40, 'volleyball'], ['hockeyschlaeger', 'hand', 'Hockeyschläger', '🏑', 40, 'hallenhockey'],
+    ['gitarre', 'hand', 'Gitarre', '🎸', 60, 'musik'], ['geige', 'hand', 'Geige', '🎻', 60, 'musik'], ['seil', 'hand', 'Kletterseil', '🪢', 40, 'klettern'],
     ['pinsel', 'hand', 'Farbpalette', '🎨', 40, 'zeichnen'], ['pfanne', 'hand', 'Pfanne', '🍳', 40, 'kochen'],
     ['lippenstift', 'hand', 'Lippenstift', '💄', 40, 'beauty'], ['handy', 'hand', 'Handy', '📱', 50, 'social'],
     ['controller', 'hand', 'Controller', '🎮', 60, 'gaming'], ['kamera', 'hand', 'Kamera', '📷', 60, 'foto social'],
@@ -501,6 +504,15 @@ const SW = (function () {
     ['delfin', 'tier', 'Delfin', '🐬', 80, 'reisen'], ['flamingo', 'tier', 'Flamingo', '🦩', 80, 'mode tanzen'],
     ['kuh', 'tier', 'Kuh', '🐮', 60, 'bauernhof'], ['adler', 'tier', 'Adler', '🦅', 120, 'fussball'],
     ['hai', 'tier', 'Hai', '🦈', 120, 'volleyball'], ['drache', 'tier', 'Drache', '🐉', 200, ''],
+    ['pudel', 'tier', 'Pudel', '🐩', 60, 'haustiere mode'], ['blindenhund', 'tier', 'Blindenhund', '🦮', 80, 'haustiere freunde'],
+    ['otter', 'tier', 'Otter', '🦦', 60, 'schwimmen haustiere'], ['fisch', 'tier', 'Fisch', '🐠', 40, 'schwimmen reisen'],
+    ['krabbe', 'tier', 'Krabbe', '🦀', 40, 'reisen volleyball'], ['biber', 'tier', 'Biber', '🦫', 60, 'bauernhof'],
+    ['ziege', 'tier', 'Steinbock-Ziege', '🐐', 60, 'klettern bauernhof'], ['leopard', 'tier', 'Leopard', '🐆', 100, 'klettern hallenhockey'],
+    ['faultier', 'tier', 'Faultier', '🦥', 80, 'gaming filme'], ['lama', 'tier', 'Lama', '🦙', 80, 'reisen'],
+    ['kaenguru', 'tier', 'Känguru', '🦘', 80, 'reisen fussball'], ['schwan', 'tier', 'Schwan', '🦢', 80, 'tanzen'],
+    ['pfau', 'tier', 'Pfau', '🦚', 100, 'mode beauty'], ['fledermaus', 'tier', 'Fledermaus', '🦇', 80, 'filme schreiben'],
+    ['hahn', 'tier', 'Hahn', '🐓', 40, 'bauernhof'], ['hirsch', 'tier', 'Hirsch', '🦌', 80, 'reiten'],
+    ['stinktier', 'tier', 'Stinktier', '🦨', 60, 'gaming'], ['krokodil', 'tier', 'Krokodil', '🐊', 100, 'schwimmen'],
     ['cool', 'tier', 'Cooler Smiley', '😎', 40, 'social']
   ].map(([id, kat, n, i, p, t]) => ({id, kat, n, i, p, t: t ? t.split(' ') : []}));
   const AUS = {}; AUSSTATTUNG.forEach(x => { AUS[x.id] = x; });
@@ -520,8 +532,12 @@ const SW = (function () {
       gut: ['Dein Pferd hat beim Turnier eine Siegerschleife gewonnen! 🎀', 'Alle Tiere sind satt, gestriegelt und zufrieden. 🐾', 'Ein Fohlen ist auf die Welt gekommen! 🐴'],
       mittel: ['Ein ruhiger Tag am Hof. Die Tiere grasen auf der Weide. 🌾', 'Du hast den Stall ausgemistet – alles wieder sauber. 🧹'],
       schwach: ['Der Zaun hat ein Loch, die Hühner sind ausgebüxt. Beim nächsten Mal klappt’s besser! 🐔']},
-    {id: 'sport', n: 'Sportkarriere', i: '⚽', varianten: {fussball: ['Fußball', '⚽'], volleyball: ['Volleyball', '🏐']},
-      text: 'Bau dein eigenes Stadion, starte im Nachwuchsteam und steig Liga um Liga auf – bis ins Nationalteam und am Ende als Trainer:in.',
+    {id: 'sport', n: 'Sportkarriere', i: '⚽', varianten: {fussball: ['Fußball', '⚽'], volleyball: ['Volleyball', '🏐'], hallenhockey: ['Hallenhockey', '🏑'],
+      schwimmen: ['Schwimmen', '🏊', 'Schwimmkarriere', ['Schwimmkurs', 'Vereinsschwimmer:in', 'Bezirksmeisterschaft', 'Landesmeisterschaft', 'Staatsmeisterschaft',
+        'Nationalkader', 'Europameisterschaft', 'Weltmeisterschaft', 'Olympische Spiele', 'Trainer:in']],
+      klettern: ['Klettern', '🧗', 'Kletterkarriere', ['Kletterkurs', 'Erste Route im Vorstieg', 'Vereinsklettern', 'Landescup', 'Austria Cup',
+        'Nationalkader', 'Europacup', 'Weltcup', 'Olympische Spiele', 'Trainer:in']]},
+      text: 'Bau dein eigenes Stadion, deine Halle, dein Schwimmbad oder deine Kletterhalle – und arbeite dich nach oben bis ins Nationalteam und am Ende als Trainer:in.',
       stufen: ['Nachwuchsteam', 'Reserve', 'Kampfmannschaft', 'Landesliga', 'Regionalliga', '2. Liga', 'Bundesliga', 'Europacup', 'Nationalteam', 'Trainer:in'],
       teile: teile([['ball', 'Ball', '⚽', 10], ['trikot', 'Trikot', '👕', 20], ['schuhe', 'Sportschuhe', '👟', 25], ['flasche', 'Trinkflasche', '🥤', 8], ['uhr', 'Stoppuhr', '⏱️', 20],
         ['tor', 'Tor / Netz', '🥅', 60, 1], ['fahne', 'Vereinsfahne', '🚩', 15, 1], ['fans', 'Fans', '🙌', 40, 2], ['foto', 'Mannschaftsfoto', '📸', 50, 3], ['medaille', 'Medaille', '🏅', 80, 3],
@@ -653,6 +669,21 @@ const SW = (function () {
         if (q >= 0.8) return '🏐 Spieltag: Dein Team gewinnt glatt ' + (z < 0.5 ? '3:0' : '3:1') + '!';
         if (q >= 0.5) return '🏐 Spieltag: Knapper Sieg im Tiebreak, 3:2!';
         return '🏐 Spieltag: Knappe Niederlage, 2:3. Nächstes Mal!';
+      }
+      if (v === 'hallenhockey') {
+        if (q >= 0.8) return '🏑 Spieltag: Sieg in der Halle, ' + (z < 0.5 ? '5:2' : '4:1') + '! 🎉';
+        if (q >= 0.5) return '🏑 Spieltag: Unentschieden, ' + (z < 0.5 ? '3:3' : '2:2') + '.';
+        return '🏑 Spieltag: Niederlage, 2:4. Im Training holst du das auf!';
+      }
+      if (v === 'schwimmen') {
+        if (q >= 0.8) return '🏊 Wettkampf: Gold! Neue Bestzeit über ' + (z < 0.5 ? '100 m Kraul' : '50 m Delfin') + '. 🥇';
+        if (q >= 0.5) return '🏊 Wettkampf: Platz 3 – Bronze für dich! 🥉';
+        return '🏊 Wettkampf: Knapp am Finale vorbei. Im Training holst du das auf!';
+      }
+      if (v === 'klettern') {
+        if (q >= 0.8) return '🧗 Wettkampf: Top! Du kletterst die schwerste Route bis ganz oben. 🥇';
+        if (q >= 0.5) return '🧗 Wettkampf: Fast oben – Platz ' + (z < 0.5 ? '4' : '5') + '.';
+        return '🧗 Wettkampf: Am schweren Griff abgerutscht. Nächstes Mal!';
       }
       if (q >= 0.8) return '⚽ Spieltag: Sieg! Dein Team gewinnt ' + (z < 0.5 ? '3:1' : '2:0') + '. 🎉';
       if (q >= 0.5) return '⚽ Spieltag: Unentschieden, ' + (z < 0.5 ? '1:1' : '2:2') + '.';
@@ -808,8 +839,13 @@ const SW = (function () {
 
   /* ---------- Welten ---------- */
   function weltStand(p, id) { return p.welten[id] || null; }
-  function teilIcon(w, t, ws) { if (w.id === 'sport' && t.id === 'ball' && ws && ws.v === 'volleyball') return '🏐'; return t.i; }
-  function weltName(w, ws) { if (w.id === 'sport' && ws && ws.v) return w.varianten[ws.v][0] + 'karriere'; return w.n; }
+  function teilIcon(w, t, ws) {
+    if (w.id === 'sport' && t.id === 'ball' && ws && ws.v && ws.v !== 'fussball') return w.varianten[ws.v][1];
+    return t.i;
+  }
+  function variante(w, ws) { return w.varianten && ws && ws.v ? w.varianten[ws.v] : null; }
+  function weltName(w, ws) { const v = variante(w, ws); return v ? (v[2] || v[0] + 'karriere') : w.n; }
+  function stufenVon(w, ws) { const v = variante(w, ws); return (v && v[3]) || w.stufen; }
 
   /* ---------- Bauen: Grundstück schräg von oben (isometrisch), alles selbst gezeichnet ---------- */
   const TW = 64, TH = 32, ZH = 34;
@@ -888,7 +924,8 @@ const SW = (function () {
   reg('boden', 'Böden', null, [['gras', 'Gras', 0], ['weg', 'Pflaster', 2], ['kies', 'Kiesweg', 1], ['parkett', 'Parkett', 3], ['fliesen', 'Fliesen', 3],
     ['beton', 'Beton', 2], ['teppich', 'Teppich', 4, 1], ['holzdeck', 'Holzterrasse', 3, 1], ['sand', 'Sand', 2], ['wasser', 'Wasser (Pool, Teich)', 8, 2]]);
   reg('boden', 'Böden', ['hof'], [['stroh', 'Stroh', 2], ['erde', 'Reitplatz', 2]]);
-  reg('boden', 'Böden', ['sport'], [['rasen', 'Spielfeld-Rasen', 2], ['linie', 'Rasen mit Linie', 3], ['laufbahn', 'Laufbahn', 3, 2]]);
+  reg('boden', 'Böden', ['sport'], [['rasen', 'Spielfeld-Rasen', 2], ['linie', 'Rasen mit Linie', 3], ['laufbahn', 'Laufbahn', 3, 2], ['matte', 'Sportmatte', 3]]);
+  BODEN_FARBE.matte = '#3b82f6';
   const WAND_FARBE = {wand_weiss: '#eef2f7', wand_gelb: '#fde68a', wand_blau: '#a5c8f5', wand_rosa: '#f7c6dc', wand_gruen: '#bbe5b3', wand_ziegel: '#b5532e', wand_holz: '#a8722f'};
   reg('wand', 'Wände', null, [['wand_weiss', 'Wand weiß', 4], ['wand_gelb', 'Wand gelb', 4], ['wand_blau', 'Wand blau', 4], ['wand_rosa', 'Wand rosa', 4],
     ['wand_gruen', 'Wand grün', 4], ['wand_ziegel', 'Ziegelwand', 5], ['wand_holz', 'Holzwand', 4], ['fenster', 'Fenster', 8], ['tuer', 'Tür', 8],
@@ -932,8 +969,27 @@ const SW = (function () {
     ['stehlampe', 'Stehlampe', 6, 0, m => { m.C(.5, .5, 0, .1, .03, '#334155'); m.C(.5, .5, 0, .02, .85, '#334155'); m.C(.5, .5, .8, .14, .22, '#fde68a'); }],
     ['zimmerpflanze', 'Zimmerpflanze', 5, 0, m => { m.C(.5, .5, 0, .14, .25, '#c2410c'); m.S(.44, .56, .45, .16, '#16a34a'); m.S(.58, .45, .52, .15, '#22c55e'); m.S(.5, .5, .63, .13, '#4ade80'); }],
     ['badewanne', 'Badewanne', 30, 1, m => { m.B(.08, .18, 0, .84, .64, .32, '#f8fafc'); m.B(.14, .24, .32, .72, .52, .005, '#7dd3fc'); }],
-    ['kamin', 'Kamin', 45, 3, m => { m.B(.1, .2, 0, .8, .45, .85, '#b5532e'); m.B(.05, .18, .85, .9, .5, .06, '#78350f'); m.B(.32, .645, .08, .36, .005, .34, '#1f2937'); m.S(.5, .66, .15, .08, '#f97316'); m.S(.5, .66, .2, .05, '#fde047'); }],
-    ['klavier', 'Klavier', 60, 4, m => { m.B(.1, .25, 0, .8, .35, .85, '#111827'); m.B(.12, .6, .42, .76, .14, .05, '#f8fafc'); m.C(.5, .85, 0, .15, .25, '#1f2937'); }]
+    ['kamin', 'Kamin', 45, 3, m => { m.B(.1, .2, 0, .8, .45, .85, '#b5532e'); m.B(.05, .18, .85, .9, .5, .06, '#78350f'); m.B(.32, .645, .08, .36, .005, .34, '#1f2937'); m.S(.5, .66, .15, .08, '#f97316'); m.S(.5, .66, .2, .05, '#fde047'); }]
+  ]);
+  reg('objekt', 'Musik', null, [
+    ['keyboard', 'Keyboard', 25, 0, m => { m.L([[.2, .35, 0], [.8, .65, .5]], '#334155', 2); m.L([[.8, .35, 0], [.2, .65, .5]], '#334155', 2);
+      m.B(.08, .35, .5, .84, .3, .06, '#111827'); m.B(.1, .42, .56, .8, .2, .005, '#f8fafc'); for (let i = 1; i < 10; i++) m.L([[.1 + i * .08, .42, .565], [.1 + i * .08, .62, .565]], '#94a3b8'); }],
+    ['gitarre', 'Gitarre am Ständer', 15, 0, m => { m.C(.5, .5, 0, .14, .03, '#334155'); m.T('🎸', .5, .5, .55); }],
+    ['schlagzeug', 'Schlagzeug', 45, 1, m => { m.schatten(.5, .5, .42); m.C(.5, .62, 0, .22, .3, '#dc2626'); m.E(.5, .62, .3, .2, '#f1f5f9');
+      m.C(.24, .38, 0, .1, .4, '#b91c1c'); m.E(.24, .38, .4, .09, '#f1f5f9'); m.C(.68, .3, 0, .1, .4, '#b91c1c'); m.E(.68, .3, .4, .09, '#f1f5f9');
+      m.C(.84, .66, 0, .015, .7, '#94a3b8'); m.E(.84, .66, .7, .14, '#eab308'); m.C(.16, .7, 0, .015, .62, '#94a3b8'); m.E(.16, .7, .62, .12, '#eab308'); }],
+    ['notenstaender', 'Notenständer', 6, 0, m => { m.C(.5, .5, 0, .12, .02, '#334155'); m.C(.5, .5, 0, .015, .55, '#334155'); m.B(.3, .48, .55, .4, .04, .3, '#1f2937'); m.B(.33, .47, .6, .34, .005, .22, '#f8fafc'); }],
+    ['lautsprecher', 'Lautsprecher', 15, 0, m => { m.B(.28, .3, 0, .44, .4, .75, '#1f2937'); m.ring(.5, .7, .25, .07, '#64748b', 3); m.ring(.5, .7, .55, .04, '#64748b', 2); }],
+    ['mikrostaender', 'Mikrofon', 10, 0, m => { m.C(.5, .5, 0, .12, .02, '#334155'); m.C(.5, .5, 0, .015, .85, '#334155'); m.S(.5, .5, .9, .06, '#475569'); }],
+    ['geige', 'Geige', 20, 1, m => { m.B(.3, .35, 0, .4, .3, .2, '#78350f'); m.T('🎻', .5, .5, .45, .2); }],
+    ['blasinstrumente', 'Trompete und Saxophon', 25, 1, m => { m.B(.15, .3, 0, .7, .4, .25, '#475569'); m.T('🎺', .35, .5, .38, .25); m.T('🎷', .68, .5, .42, .25); }],
+    ['djpult', 'DJ-Pult', 40, 2, m => { m.B(.1, .3, 0, .8, .4, .5, '#111827'); m.B(.08, .28, .5, .84, .44, .04, '#334155');
+      m.E(.3, .5, .55, .12, '#0f172a'); m.E(.7, .5, .55, .12, '#0f172a'); m.E(.3, .5, .56, .03, '#a855f7'); m.E(.7, .5, .56, .03, '#22d3ee'); }],
+    ['harfe', 'Harfe', 50, 3, m => { m.B(.3, .4, 0, .4, .2, .08, '#a16207'); m.L([[.32, .5, .08], [.32, .5, 1.1]], '#a16207', 4); m.L([[.32, .5, 1.1], [.68, .5, .45]], '#a16207', 4); m.L([[.68, .5, .45], [.68, .5, .08]], '#a16207', 3);
+      for (let i = 1; i < 6; i++) { const u = .32 + i * .06; m.L([[u, .5, .08], [u, .5, 1.1 - i * .11]], 'rgba(254,243,199,.9)'); } }],
+    ['klavier', 'Klavier', 60, 4, m => { m.B(.1, .25, 0, .8, .35, .85, '#111827'); m.B(.12, .6, .42, .76, .14, .05, '#f8fafc'); m.C(.5, .85, 0, .15, .25, '#1f2937'); }],
+    ['fluegel', 'Konzertflügel', 150, 6, m => { m.schatten(.5, .5, .48); [[.15, .3], [.8, .3], [.5, .82]].forEach(([x, y]) => m.B(x, y, 0, .06, .06, .42, '#111827'));
+      m.B(.08, .15, .42, .84, .5, .18, '#111827'); m.B(.25, .62, .42, .5, .28, .18, '#111827'); m.B(.1, .17, .6, .8, .1, .005, '#f8fafc'); }]
   ]);
   reg('objekt', 'Stall', ['hof'], [
     ['heuballen', 'Heuballen', 6, 0, m => { m.schatten(.5, .5, .38); m.C(.5, .5, 0, .34, .42, '#d4a017'); m.E(.5, .5, .42, .22, '#eab308'); m.E(.5, .5, .42, .1, '#ca8a04'); }],
@@ -960,6 +1016,18 @@ const SW = (function () {
       for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) m.B(.29 + i * .15, .54, 1.9 + j * .15, .12, .005, .1, '#fef9c3'); }],
     ['anzeige', 'Anzeigetafel', 50, 3, m => { m.B(.15, .45, 0, .06, .06, .9, '#475569'); m.B(.79, .45, 0, .06, .06, .9, '#475569'); m.B(.05, .42, .9, .9, .1, .5, '#0f172a'); m.text('2:1', .5, .53, 1.15, .28, '#facc15'); }],
     ['ballnetz', 'Bälle im Netz', 8, 0, m => { [[.4, .45, .1], [.6, .5, .1], [.5, .62, .1], [.5, .5, .27]].forEach(([x, y, z]) => m.S(x, y, z, .1, '#f8fafc')); m.C(.5, .5, 0, .25, .42, 'rgba(255,255,255,.22)'); }],
+    ['schlaeger', 'Hockeyschläger', 8, 0, m => { m.B(.3, .4, 0, .4, .2, .08, '#475569'); m.T('🏑', .5, .5, .3, .5); }],
+    ['startblock', 'Startblock', 8, 0, m => { m.B(.28, .3, 0, .44, .4, .35, '#f8fafc'); m.B(.26, .28, .35, .48, .44, .05, '#2563eb'); }],
+    ['bahnleine', 'Bahnleine', 3, 0, m => { for (let i = 0; i < 6; i++) m.S(.97, .08 + i * .17, .04, .05, i % 2 ? '#ef4444' : '#f8fafc'); }],
+    ['leiter', 'Beckenleiter', 6, 0, m => { m.L([[.35, .2, 0], [.35, .2, .55], [.35, .5, .55]], '#cbd5e1', 3); m.L([[.65, .2, 0], [.65, .2, .55], [.65, .5, .55]], '#cbd5e1', 3);
+      [.15, .3].forEach(z => m.L([[.35, .2, z], [.65, .2, z]], '#94a3b8', 2)); }],
+    ['sprungbrett', 'Sprungbrett', 30, 2, m => { m.B(.1, .35, 0, .3, .3, .45, '#94a3b8'); m.B(.1, .4, .45, .88, .2, .04, '#38bdf8'); }],
+    ['kletterwand', 'Kletterwand', 20, 0, m => { m.B(.02, .02, 0, .96, .12, 1.6, '#e2e8f0');
+      [[.2, .4, '#ef4444'], [.5, .25, '#22c55e'], [.75, .6, '#3b82f6'], [.35, .85, '#eab308'], [.65, 1.05, '#a855f7'], [.25, 1.25, '#f97316'], [.55, 1.45, '#ef4444'], [.8, .95, '#22c55e']]
+        .forEach(([x, z, c]) => m.S(x, .15, z, .045, c)); }],
+    ['boulder', 'Boulderblock', 25, 1, m => { m.B(.08, .08, 0, .84, .84, .75, '#64748b'); m.B(.08, .08, .75, .84, .84, .04, '#94a3b8');
+      [[.3, .93, .3, '#ef4444'], [.6, .93, .55, '#22c55e'], [.93, .4, .4, '#3b82f6'], [.93, .7, .2, '#eab308']].forEach(([x, y, z, c]) => m.S(x, y, z, .045, c)); }],
+    ['kletterseil', 'Kletterseil', 8, 0, m => { m.L([[.5, .5, 1.8], [.5, .5, .1]], '#f97316', 2); m.C(.5, .5, 0, .14, .08, '#ea580c'); }],
     ['vitrine', 'Pokalvitrine', 120, 6, m => { m.B(.22, .22, 0, .56, .56, .5, '#78350f'); m.T('🏆', .5, .5, .34, .52); m.B(.22, .22, .5, .56, .56, .55, 'rgba(186,230,253,.35)'); }]
   ]);
   reg('objekt', 'Extra', ['restaurant'], [['theke', 'Theke', 25, 0, m => { m.B(.04, .3, 0, .92, .42, .52, '#7c2d12'); m.B(.02, .28, .52, .96, .46, .05, '#e7e5e4'); m.C(.7, .45, .57, .05, .08, '#f8fafc'); }]]);
@@ -979,7 +1047,7 @@ const SW = (function () {
   reg('figur', 'Mannschaft', ['sport'], [['spieler', 'Spieler', 15, 0, '🏃‍♂️', .55], ['spielerin', 'Spielerin', 15, 0, '🏃‍♀️', .55], ['schiri', 'Schiedsrichter:in', 20, 1, '🧑‍⚖️', .55],
     ['trainer', 'Trainer:in', 25, 2, '🧑‍💼', .55], ['fan', 'Fan', 8, 0, '🙋', .5]]);
   const DEKO_WEG = {sport: ['licht', 'stadion'], hof: ['heu', 'scheune', 'haus'], haus: ['lampe', 'pflanze', 'pool'], buch: ['lampe', 'pflanze', 'sofa'], gaming: ['licht', 'sessel'], creator: ['licht'], feuerwehr: ['haus']};
-  const INNEN = new Set(['parkett', 'fliesen', 'teppich', 'beton', 'stroh']);
+  const INNEN = new Set(['parkett', 'fliesen', 'teppich', 'beton', 'stroh', 'matte']);
 
   function teilInfo(id, w) {
     if (BAU[id]) return BAU[id];
@@ -1108,6 +1176,16 @@ const SW = (function () {
       raum(5, 5, 2, 2, 'stroh', 'stallbox'); b.waende['5,7,n'] = 'tuer';
       set('boden', [['3,4', 'kies'], ['3,5', 'kies'], ['3,6', 'kies'], ['3,7', 'kies']]);
       set('feld', [['1,1', 'heuballen'], ['4,1', 'trog'], ['6,5', 'krippe'], ['7,1', 'baum'], ['0,6', 'tanne'], ['1,6', 'busch']]);
+    } else if (id === 'sport' && v === 'schwimmen') {
+      for (let x = 1; x <= 5; x++) for (let y = 0; y <= 7; y++) b.boden[x + ',' + y] = x === 1 || x === 5 || y === 0 || y === 7 ? 'fliesen' : 'wasser';
+      set('feld', [['2,0', 'startblock'], ['3,0', 'startblock'], ['4,0', 'startblock'], ['2,2', 'bahnleine'], ['2,3', 'bahnleine'], ['2,4', 'bahnleine'], ['2,5', 'bahnleine'],
+        ['3,2', 'bahnleine'], ['3,3', 'bahnleine'], ['3,4', 'bahnleine'], ['3,5', 'bahnleine'], ['5,6', 'leiter'], ['7,2', 'tribuene|1'], ['7,3', 'tribuene|1'], ['7,4', 'tribuene|1'], ['0,6', 'schirm']]);
+    } else if (id === 'sport' && v === 'klettern') {
+      raum(1, 1, 5, 6, 'matte', 'wand_weiss'); b.waende['3,7,n'] = 'tuer';
+      set('feld', [['1,1', 'kletterwand'], ['2,1', 'kletterwand'], ['3,1', 'kletterwand'], ['4,1', 'kletterwand'], ['5,1', 'boulder'], ['2,4', 'kletterseil'], ['5,5', 'bank'], ['0,6', 'baum']]);
+    } else if (id === 'sport' && v === 'hallenhockey') {
+      raum(1, 0, 5, 8, 'parkett', 'bande');
+      set('feld', [['3,0', 'tor'], ['3,7', 'tor|2'], ['7,2', 'tribuene|1'], ['7,3', 'tribuene|1'], ['7,4', 'tribuene|1'], ['7,5', 'tribuene|1'], ['0,3', 'ballnetz']]);
     } else if (id === 'sport') {
       const bo = v === 'volleyball' ? 'sand' : 'rasen';
       for (let x = 1; x <= 5; x++) for (let y = 0; y <= 7; y++) b.boden[x + ',' + y] = y === 4 && v !== 'volleyball' ? 'linie' : bo;
@@ -1154,7 +1232,7 @@ const SW = (function () {
       return h('button', {class: 'sw-weltkachel' + (empf.includes(id) ? ' empf' : ''), type: 'button', onclick: () => weltSeite(id)},
         ws && ws.bau ? h('span', {class: 'sw-weltkachel-bild'}, weltBild(ws, w, p, 96)) : h('span', {class: 'sw-weltkachel-ic'}, w.id === 'sport' && ws && ws.v ? w.varianten[ws.v][1] : w.i),
         h('span', null, h('b', null, weltName(w, ws)), h('br'),
-          h('span', {class: 'klein leise'}, ws ? 'Stufe ' + (ws.s + 1) + ': ' + w.stufen[ws.s] : 'noch nicht begonnen')),
+          h('span', {class: 'klein leise'}, ws ? 'Stufe ' + (ws.s + 1) + ': ' + stufenVon(w, ws)[ws.s] : 'noch nicht begonnen')),
         empf.includes(id) ? h('span', {class: 'sw-passt'}, 'passt zu dir') : null);
     };
     zeige(
@@ -1177,9 +1255,9 @@ const SW = (function () {
     const ws0 = P().welten[id];
     if (w.varianten && !ws0.v) {
       zeige(zurueckKnopf('← Welten', () => weltenSeite()),
-        h('div', {class: 'karte'}, h('h2', null, w.i + ' ' + w.n), h('p', null, 'Welche Sportart willst du spielen?'),
+        h('div', {class: 'karte'}, h('h2', null, w.i + ' ' + w.n), h('p', null, 'Welche Sportart willst du machen?'),
           h('div', {class: 'knopfreihe'}, Object.entries(w.varianten).map(([v, [n, i]]) =>
-            h('button', {class: 'knopf haupt', type: 'button', onclick: () => { aendern(q => { q.welten[id].v = v; }); weltSeite(id); }}, i + ' ' + n))),
+            h('button', {class: 'knopf' + (P().interessen.includes(v) ? ' haupt' : ''), type: 'button', onclick: () => { aendern(q => { q.welten[id].v = v; }); weltSeite(id); }}, i + ' ' + n))),
           h('p', {class: 'klein leise'}, 'Du kannst das später nicht mehr ändern.')));
       return;
     }
@@ -1239,7 +1317,7 @@ const SW = (function () {
         h('button', {class: 'knopf mini', type: 'button', onclick: () => { Z.waende = {auto: 'niedrig', niedrig: 'hoch', hoch: 'auto'}[Z.waende]; feld(); leisten(); }},
           '🧱 Wände: ' + {auto: 'automatisch', niedrig: 'niedrig', hoch: 'hoch'}[Z.waende]),
         Z.werkzeug !== 'ansehen' ? h('button', {class: 'knopf mini', type: 'button', onclick: () => { Z.werkzeug = 'ansehen'; Z.item = null; Z.hand = null; Z.mark = null; leisten(); feld(); }}, '✔ Fertig') : null);
-      fuelle(stufeBox, 'Stufe ' + (s.s + 1) + ' von ' + w.stufen.length + ': ', h('b', null, w.stufen[s.s]), h('span', {class: 'leise'}, ' · Grundstück ' + groesse(s.s) + ' × ' + groesse(s.s)));
+      fuelle(stufeBox, 'Stufe ' + (s.s + 1) + ' von ' + stufenVon(w, s).length + ': ', h('b', null, stufenVon(w, s)[s.s]), h('span', {class: 'leise'}, ' · Grundstück ' + groesse(s.s) + ' × ' + groesse(s.s)));
       geld();
     }
     function mitte() { buehne.scrollLeft = Math.max(0, (buehne.scrollWidth - buehne.clientWidth) / 2); buehne.scrollTop = Math.max(0, (buehne.scrollHeight - buehne.clientHeight) / 2); }
@@ -1346,20 +1424,20 @@ const SW = (function () {
     cv.addEventListener('pointerleave', () => { if (Z.mark) { Z.mark = null; feld(); } });
     function karriere() {
       const p = P(), s = ws();
-      const naechste = s.s + 1 < w.stufen.length ? s.s + 1 : null;
+      const st = stufenVon(w, s), naechste = s.s + 1 < st.length ? s.s + 1 : null;
       const kosten = naechste != null ? KOSTEN[naechste] : 0, lern = naechste != null ? LERN[naechste] : 0;
       const kann = naechste != null && p.muenzen >= kosten && p.lern >= lern;
       const balken = (hat, soll) => h('div', {class: 'xp dunkel'}, h('div', {style: 'width:' + Math.min(100, Math.round(100 * hat / Math.max(1, soll))) + '%'}));
       fuelle(karriereBox, naechste == null
         ? h('div', {class: 'rueck gut'}, h('p', {class: 'rueck-titel'}, '👑 Höchste Stufe erreicht!'), h('p', null, 'Du bist ganz oben angekommen. Bau weiter oder starte eine zweite Welt.'))
         : h('div', {class: 'sw-karriere'},
-          h('b', null, '⬆️ Nächste Stufe: ' + w.stufen[naechste]),
+          h('b', null, '⬆️ Nächste Stufe: ' + st[naechste]),
           h('div', {class: 'klein leise'}, 'Dann wird dein Grundstück ' + groesse(naechste) + ' × ' + groesse(naechste) + ' groß, und es gibt neue Teile.'),
           h('div', {class: 'klein'}, '🪙 Münzen: ' + zahl(Math.min(p.muenzen, kosten)) + ' von ' + zahl(kosten)), balken(p.muenzen, kosten),
           h('div', {class: 'klein'}, '📘 Lernpunkte: ' + zahl(Math.min(p.lern, lern)) + ' von ' + zahl(lern)), balken(p.lern, lern),
           h('button', {class: 'knopf' + (kann ? ' haupt' : ''), type: 'button', disabled: !kann, onclick: () => {
             const ok = aendern(q => { const t = q.welten[id]; if (t.s !== s.s || q.muenzen < kosten || q.lern < lern) return false; q.muenzen -= kosten; t.s = naechste; return true; });
-            if (ok) { konfetti(90); ton('sieg'); toast('🎉 Aufgestiegen: ' + w.stufen[naechste] + '!'); }
+            if (ok) { konfetti(90); ton('sieg'); toast('🎉 Aufgestiegen: ' + st[naechste] + '!'); }
             leisten(); feld(); karriere(); }}, kann ? 'Aufsteigen für 🪙 ' + kosten : 'Noch nicht genug'),
           !kann ? h('p', {class: 'klein leise'}, p.lern < lern ? 'Lernpunkte bekommst du für richtige Antworten in den Übungen.' : 'Sammle noch Münzen mit richtigen Antworten.') : null));
     }
@@ -3884,8 +3962,8 @@ const STUFEN = [
 ];
 const STUFE = {}; STUFEN.forEach(s => { STUFE[s.k] = s; });
 const RUNDE = 10;
-const VERSION = '3.1';
-const VERSION_DATUM = '12.12.2026';
+const VERSION = '3.2';
+const VERSION_DATUM = '15.12.2026';
 const ONLINE_ADRESSE = 'https://deutsch-ueben.github.io/wortarena/';
 const KEY = 'sprachspiel-fortschritt-v1';
 const KEY_DUELL = 'sprachspiel-duell-v1';
@@ -3983,7 +4061,8 @@ let F = lade(KEY, leer());
 function speichere() { try { localStorage.setItem(KEY, JSON.stringify(F)); } catch (e) { /* kein Speicher */ } }
 
 /* ---------- Level, Avatar, Aussehen, Ton, Effekte ---------- */
-const AVATARE = ['🦊', '🐼', '🐸', '🦄', '🐱', '🐯', '🐨', '🐙', '🦉', '🐲', '🤖', '👾', '🦖', '🐧', '🐝', '🦁', '🐺', '🦋'];
+const AVATARE = ['🦊', '🐼', '🐸', '🦄', '🐱', '🐯', '🐨', '🐙', '🦉', '🐲', '🤖', '👾', '🦖', '🐧', '🐝', '🦁', '🐺', '🦋',
+  '🐕', '🐿️', '🐰', '🐹', '🐭', '🐻', '🐷', '🐤', '🦜', '🐳', '🦭', '🐞', '🐌', '🦒', '🐘', '🦓'];
 const LEVEL = [[0, 'Wortneuling'], [100, 'Buchstabenjäger'], [250, 'Silbenprofi'], [450, 'Satzbauer'], [700, 'Kommaknacker'],
   [1000, 'Grammatik-Ass'], [1400, 'Wortakrobat'], [1900, 'Regelchecker'], [2500, 'Sprachtalent'], [3200, 'Textprofi'],
   [4000, 'Wortmagier'], [5000, 'Grammatik-Guru'], [6500, 'Sprachgenie'], [8500, 'Sprachlegende']];
@@ -5159,6 +5238,41 @@ function bereichLabel(a, code, name) {
   if (a === 'W') { const ids = zielAusCode(code); if (ids) return zielText(ids); }
   return code;
 }
+/* Was wurde in einer Runde geübt? (für Einlesen, Übersicht und Excel-Liste) */
+const TYP_AUS_CODE = {}; Object.entries(TYPCODE).forEach(([t, c]) => { TYP_AUS_CODE[c] = t; });
+function rundeUebung(x) { return (x.a === 'F' ? 'Federleicht: ' : '') + bereichLabel(x.a, x.b, x.bn); }
+function rundeArt(x) {
+  const t = [];
+  t.push(x.a === 'W' && STUFE[x.k] ? STUFE[x.k].name : x.k);
+  if (x.a === 'W' && x.ty && TYP_AUS_CODE[x.ty]) t.push(TYPNAME[TYP_AUS_CODE[x.ty]]);
+  const art = {w: 'Wiederholung', h: 'Fehlerheft', c: 'Challenge'}[x.art];
+  if (art) t.push(art);
+  return t.filter(Boolean).join(' · ');
+}
+function rundeTeile(x) {
+  if (!x.d || x.d.length < 2) return '';
+  return x.d.map(([c, rr, nn, nm]) => bereichLabel(x.a, c, nm) + ' ' + rr + '/' + nn).join(', ');
+}
+function rundenTabelle(rs) {
+  const zeit = t => datumText(new Date(PRUEF_START + t * 60000));
+  return el('table', {class: 'lk-tabelle innen'},
+    el('thead', null, el('tr', null, ['Datum', 'Übung', 'Stufe / Art', 'Richtig', 'Punkte'].map(t => el('th', null, t)))),
+    el('tbody', null, rs.map(x => el('tr', null, el('td', {class: 'klein'}, zeit(x.t)),
+      el('td', null, rundeUebung(x), rundeTeile(x) ? [el('br'), el('span', {class: 'leise klein'}, 'davon: ' + rundeTeile(x))] : null),
+      el('td', {class: 'klein'}, rundeArt(x)), el('td', null, x.r + '/' + x.n), el('td', null, x.p + ' P.')))));
+}
+/* Geübte Bereiche zusammenfassen: [{name, r, n}] nach Anzahl Aufgaben sortiert */
+function geuebteBereiche(rs) {
+  const jeB = {};
+  rs.forEach(x => (x.d && x.d.length ? x.d : [[x.b, x.r, x.n, x.bn]]).forEach(([c, rr, nn, nm]) => {
+    const k = x.a + '|' + c; jeB[k] = jeB[k] || {name: (x.a === 'F' ? 'Federleicht: ' : '') + bereichLabel(x.a, c, nm || (c === x.b ? x.bn : '')), r: 0, n: 0}; jeB[k].r += rr; jeB[k].n += nn; }));
+  return Object.values(jeB).sort((a, b) => b.n - a.n);
+}
+function geuebtText(liste, max) {
+  const t = liste.slice(0, max || liste.length).map(b => b.name + ' (' + b.n + ' Aufg., ' + Math.round(100 * b.r / Math.max(1, b.n)) + ' %)');
+  if (max && liste.length > max) t.push('+ ' + (liste.length - max) + ' weitere');
+  return t.join(', ');
+}
 function csvSpeichern(zeilen, datei) {
   const q = v => { const s = String(v == null ? '' : v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   herunterladen(new Blob(['﻿' + zeilen.map(z => z.map(q).join(';')).join('\r\n')], {type: 'text/csv;charset=utf-8'}), datei);
@@ -5255,7 +5369,7 @@ function lkAbgaben(box) {
   los.addEventListener('click', async () => {
     const d = lkLaden();
     const {abgaben, fehler} = await abgabenLesen(feld.value);
-    let neu = 0, doppelt = 0; const unbekannt = new Set(), wer = new Set();
+    let neu = 0, doppelt = 0; const unbekannt = new Set(), wer = new Set(), neuJe = {};
     abgaben.forEach(a => {
       const liste = d.runden[a.c] || (d.runden[a.c] = []);
       const keys = new Set(liste.map(r => r.key));
@@ -5264,6 +5378,7 @@ function lkAbgaben(box) {
         r.key = r.a + '|' + r.t + '|' + r.b + '|' + r.p + '|' + r.r;
         if (keys.has(r.key)) { doppelt++; return; }
         keys.add(r.key); liste.push(r); neu++;
+        (neuJe[a.c] = neuJe[a.c] || []).push(r);
       });
       SW.profilAusAbgabe(d, a);
       if (lkName(d, a.c)) wer.add(lkName(d, a.c).name); else unbekannt.add(a.c);
@@ -5275,6 +5390,17 @@ function lkAbgaben(box) {
       wer.size ? el('p', {class: 'klein'}, 'Von: ' + [...wer].join(', ')) : null,
       unbekannt.size ? el('p', {class: 'pruef-nein klein'}, 'Codes ohne Namen in deinen Klassen: ' + [...unbekannt].map(codeAnzeige).join(', ')) : null,
       fehler.length ? el('p', {class: 'pruef-nein klein'}, fehler.length + ' Text(e) ungültig: ' + [...new Set(fehler)].join('; ')) : null),
+      Object.keys(neuJe).length ? [el('h3', null, 'Neu eingelesen: das wurde geübt'),
+        Object.entries(neuJe).map(([c, rs]) => {
+          rs.sort((x, y) => y.t - x.t);
+          const nm = lkName(d, c), g = geuebteBereiche(rs);
+          const r = rs.reduce((s, x) => s + x.r, 0), n = rs.reduce((s, x) => s + x.n, 0), p = rs.reduce((s, x) => s + x.p, 0);
+          return el('details', {class: 'klasse', open: Object.keys(neuJe).length <= 3},
+            el('summary', null, el('b', null, nm ? nm.name : 'Code ' + codeAnzeige(c)),
+              el('span', {class: 'leise klein'}, ' · ' + rs.length + (rs.length === 1 ? ' Runde' : ' Runden') + ' · ' + r + '/' + n + ' richtig · ' + p + ' P.'), el('br'),
+              el('span', {class: 'klein'}, 'Geübt: ' + geuebtText(g, 4))),
+            el('div', {class: 'lk-scroll'}, rundenTabelle(rs)));
+        })] : null,
       abgaben.length ? el('button', {class: 'knopf', type: 'button', onclick: () => lehrkraftSeite('uebersicht')}, '📊 Zur Übersicht') : null);
     if (abgaben.length) feld.value = '';
   });
@@ -5302,33 +5428,30 @@ function lkUebersicht(box, zustand) {
   const zeilen = schueler.map(s => {
     const rs = (d.runden[s.code] || []).filter(r => r.t >= grenze).sort((x, y) => y.t - x.t);
     const r = rs.reduce((a, x) => a + x.r, 0), n = rs.reduce((a, x) => a + x.n, 0), p = rs.reduce((a, x) => a + x.p, 0);
-    const jeB = {};
-    rs.forEach(x => (x.d && x.d.length ? x.d : [[x.b, x.r, x.n, x.bn]]).forEach(([c, rr, nn, nm]) => {
-      const k = x.a + '|' + c; jeB[k] = jeB[k] || {name: bereichLabel(x.a, c, nm || (c === x.b ? x.bn : '')), r: 0, n: 0}; jeB[k].r += rr; jeB[k].n += nn; }));
-    const schwach = Object.values(jeB).filter(b => b.n >= 4 && b.r / b.n < 0.6).sort((x, y) => x.r / x.n - y.r / y.n).map(b => b.name + ' (' + Math.round(100 * b.r / b.n) + ' %)');
-    return {s, rs, r, n, p, prozent: n ? Math.round(100 * r / n) : null, zuletzt: rs.length ? zeit(rs[0].t) : '–', bereiche: Object.keys(jeB).length, schwach};
+    const g = geuebteBereiche(rs);
+    const schwach = g.filter(b => b.n >= 4 && b.r / b.n < 0.6).sort((x, y) => x.r / x.n - y.r / y.n).map(b => b.name + ' (' + Math.round(100 * b.r / b.n) + ' %)');
+    return {s, rs, r, n, p, prozent: n ? Math.round(100 * r / n) : null, zuletzt: rs.length ? zeit(rs[0].t) : '–', geuebt: g, schwach};
   });
   const tabelle = el('table', {class: 'lk-tabelle'},
-    el('thead', null, el('tr', null, ['Name', 'Runden', 'Richtig', 'Punkte', 'Zuletzt', 'Schwächen'].map(t => el('th', null, t)))),
+    el('thead', null, el('tr', null, ['Name', 'Runden', 'Richtig', 'Punkte', 'Geübt', 'Zuletzt', 'Schwächen'].map(t => el('th', null, t)))),
     el('tbody', null, zeilen.map(z => {
-      const tr = el('tr', {class: 'klickbar', title: 'Antippen für alle Runden'}, el('td', null, z.s.name, el('br'), el('span', {class: 'leise klein pruefnr'}, codeAnzeige(z.s.code))),
+      const tr = el('tr', {class: 'klickbar', title: 'Antippen für alle Runden'}, el('td', null, (z.rs.length ? '▸ ' : '') + z.s.name, el('br'), el('span', {class: 'leise klein pruefnr'}, codeAnzeige(z.s.code))),
         el('td', null, String(z.rs.length)), el('td', null, z.prozent == null ? '–' : z.prozent + ' %'), el('td', null, String(z.p)),
+        el('td', {class: 'klein'}, geuebtText(z.geuebt, 3) || (z.rs.length ? '–' : '')),
         el('td', {class: 'klein'}, z.zuletzt), el('td', {class: 'klein'}, z.schwach.slice(0, 3).join(', ') || (z.rs.length ? '–' : '')));
-      const det = el('tr', {hidden: true}, el('td', {colspan: '6'}, z.rs.length ? el('table', {class: 'lk-tabelle innen'},
-        z.rs.map(x => el('tr', null, el('td', {class: 'klein'}, zeit(x.t)), el('td', null, (x.a === 'F' ? 'Federleicht: ' : '') + bereichLabel(x.a, x.b, x.bn)),
-          el('td', {class: 'klein'}, (x.a === 'W' && STUFE[x.k] ? STUFE[x.k].name : x.k) + (x.art === 'w' ? ' · Wiederholung' : x.art === 'h' ? ' · Fehlerheft' : x.art === 'c' ? ' · Challenge' : '')),
-          el('td', null, x.r + '/' + x.n), el('td', null, x.p + ' P.')))) : el('span', {class: 'leise klein'}, 'Keine Runden im gewählten Zeitraum.')));
-      tr.addEventListener('click', () => { det.hidden = !det.hidden; });
+      const det = el('tr', {hidden: true}, el('td', {colspan: '7'}, z.rs.length ? rundenTabelle(z.rs) : el('span', {class: 'leise klein'}, 'Keine Runden im gewählten Zeitraum.')));
+      tr.addEventListener('click', () => { det.hidden = !det.hidden; const t = tr.firstChild.firstChild; if (z.rs.length) t.textContent = (det.hidden ? '▸ ' : '▾ ') + z.s.name; });
       return [tr, det];
     })));
   const csv = () => {
-    const kopf = [['Name', 'Code', 'Runden', 'Aufgaben richtig', 'Aufgaben gesamt', 'Prozent', 'Punkte', 'Zuletzt', 'Schwächen']];
-    csvSpeichern(kopf.concat(zeilen.map(z => [z.s.name, codeAnzeige(z.s.code), z.rs.length, z.r, z.n, z.prozent == null ? '' : z.prozent, z.p, z.zuletzt, z.schwach.join(', ')])),
+    const kopf = [['Name', 'Code', 'Runden', 'Aufgaben richtig', 'Aufgaben gesamt', 'Prozent', 'Punkte', 'Geübt', 'Zuletzt', 'Schwächen']];
+    csvSpeichern(kopf.concat(zeilen.map(z => [z.s.name, codeAnzeige(z.s.code), z.rs.length, z.r, z.n, z.prozent == null ? '' : z.prozent, z.p, geuebtText(z.geuebt), z.zuletzt, z.schwach.join(', ')])),
       'Wortarena_Uebersicht_' + (kl ? kl.name : 'ohne_Klasse').replace(/[^\wäöüÄÖÜß-]+/g, '_') + '.csv');
   };
-  const csvRunden = () => csvSpeichern([['Name', 'Code', 'Datum', 'Spiel', 'Bereich', 'Stufe', 'Art', 'Richtig', 'Gesamt', 'Punkte']].concat(
-    zeilen.flatMap(z => z.rs.map(x => [z.s.name, codeAnzeige(z.s.code), zeit(x.t), x.a === 'F' ? 'Federleicht' : 'Wortarena', bereichLabel(x.a, x.b, x.bn),
-      x.a === 'W' && STUFE[x.k] ? STUFE[x.k].name : x.k, {n: 'Runde', w: 'Wiederholung', h: 'Fehlerheft', c: 'Challenge'}[x.art] || x.art, x.r, x.n, x.p]))),
+  const csvRunden = () => csvSpeichern([['Name', 'Code', 'Datum', 'Spiel', 'Bereich', 'Davon', 'Stufe', 'Übungsart', 'Art', 'Richtig', 'Gesamt', 'Punkte']].concat(
+    zeilen.flatMap(z => z.rs.map(x => [z.s.name, codeAnzeige(z.s.code), zeit(x.t), x.a === 'F' ? 'Federleicht' : 'Wortarena', bereichLabel(x.a, x.b, x.bn), rundeTeile(x),
+      x.a === 'W' && STUFE[x.k] ? STUFE[x.k].name : x.k, x.a === 'W' && TYP_AUS_CODE[x.ty] ? TYPNAME[TYP_AUS_CODE[x.ty]] : (x.a === 'W' ? 'gemischt' : ''),
+      {n: 'Runde', w: 'Wiederholung', h: 'Fehlerheft', c: 'Challenge'}[x.art] || x.art, x.r, x.n, x.p]))),
     'Wortarena_Runden_' + (kl ? kl.name : 'ohne_Klasse').replace(/[^\wäöüÄÖÜß-]+/g, '_') + '.csv');
   fuelle(box, lkHinweis(),
     d.klassen.length || Object.keys(d.runden).length ? [
@@ -5337,7 +5460,7 @@ function lkUebersicht(box, zustand) {
       el('div', {class: 'knopfreihe'},
         el('button', {class: 'knopf mini', type: 'button', onclick: csv}, '📄 Übersicht als Excel-Liste'),
         el('button', {class: 'knopf mini', type: 'button', onclick: csvRunden}, '📄 Alle Runden als Excel-Liste')),
-      el('p', {class: 'leise klein'}, 'Schwächen: Bereiche mit mindestens 4 Aufgaben und weniger als 60 % richtig. Zeile antippen für alle Runden.')
+      el('p', {class: 'leise klein'}, 'Geübt: Bereiche mit Zahl der Aufgaben und Anteil richtig (die häufigsten zuerst). Schwächen: Bereiche mit mindestens 4 Aufgaben und weniger als 60 % richtig. Zeile antippen (▸) für alle Runden mit Datum, Übung, Stufe und Übungsart.')
     ] : el('p', {class: 'leise'}, 'Lege zuerst unter „Klassen & Codes“ eine Klasse an und lies dann Abgaben ein.'));
 }
 function lkInfo(box) {
